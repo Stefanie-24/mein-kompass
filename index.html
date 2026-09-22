@@ -1266,6 +1266,33 @@ input[type=file]{font-family:'Quicksand',sans-serif;font-size:13px;color:var(--t
 .t-viewtab:hover:not(.active){background:var(--surface-hover);}
 .t-viewtab.active{background:var(--rose-deep);color:#FFFDF8;border-color:var(--rose-deep);}
 
+/* Kompaktere Statistik-Karten */
+.t-tiles-compact{gap:8px;margin:0 0 14px;}
+.t-tiles-compact .t-tile{padding:9px 13px;}
+.t-tiles-compact .t-tile-num{font-size:19px;}
+
+/* Kompakte Filterleiste: Zeitraum + ⚙ Filter in EINER Zeile */
+.t-filterbar{display:flex;align-items:center;gap:6px 8px;flex-wrap:wrap;margin:0 0 16px;}
+.t-filterbar .t-viewtabs{margin:0;flex:0 1 auto;gap:5px;}
+.t-filter-anchor{position:relative;}
+.t-filter-btn{border:1px dashed var(--border-strong);background:var(--surface);color:var(--text-dim);font-family:'Quicksand',sans-serif;font-weight:600;font-size:12.5px;padding:7px 14px;border-radius:999px;cursor:pointer;transition:background .12s ease,color .12s ease;}
+.t-filter-btn:hover{background:var(--surface-hover);}
+.t-filter-btn.active{background:var(--rose-soft);color:var(--rose-deep);border-color:var(--rose-deep);border-style:solid;}
+.t-filter-pop{position:absolute;top:calc(100% + 6px);right:0;z-index:40;width:min(320px,84vw);background:var(--surface);border:1px solid var(--border-strong);border-radius:14px;box-shadow:0 12px 30px rgba(75,70,60,0.18);padding:14px;display:flex;flex-direction:column;gap:12px;}
+.t-filter-pop[hidden]{display:none;}
+@media(max-width:640px){.t-filter-pop{right:auto;left:0;}}
+.t-pop-sec{display:flex;flex-direction:column;gap:8px;}
+.t-pop-lbl{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--text-faint);margin:0;}
+.t-active-chips{display:flex;gap:6px;flex-wrap:wrap;align-items:center;}
+.t-active-chip{display:inline-flex;align-items:center;gap:5px;border:1px solid var(--rose-deep);background:var(--rose-soft);color:var(--rose-deep);border-radius:999px;padding:4px 10px;font-size:11.5px;font-family:'Quicksand',sans-serif;font-weight:600;cursor:pointer;}
+.t-active-chip:hover{background:var(--surface-hover);}
+.t-active-x{font-weight:700;font-size:13px;}
+/* kompaktere Zeitraum-Pillen, damit alles in eine Zeile passt */
+.t-filterbar .t-viewtab{padding:6px 12px;font-size:12px;}
+.t-filter-pop .t-pop-head{display:flex;align-items:center;justify-content:space-between;font-family:'Quicksand',sans-serif;font-weight:700;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--rose-deep);margin:0 0 2px;}
+.t-pop-close{border:none;background:none;color:var(--text-dim);font-size:18px;line-height:1;cursor:pointer;padding:0 2px;}
+.t-pop-close:hover{color:var(--rose-deep);}
+
 .t-filters{display:flex;flex-direction:column;gap:8px;margin:0 0 16px;}
 .t-fchips{display:flex;gap:6px;flex-wrap:wrap;}
 .t-fchip{border:1px solid var(--border-strong);background:var(--surface);color:var(--text-dim);border-radius:999px;padding:5px 11px;font-size:11.5px;font-family:'Quicksand',sans-serif;font-weight:600;cursor:pointer;transition:background .12s ease,color .12s ease;}
@@ -5123,10 +5150,10 @@ window.dispatchEvent(new CustomEvent('kompass-boot'));
       // ---- State ----
       let view='heute';
       let filters={area:'',prio:''};
-      let showPrioFilter=false;
+      let filterOpen=false;
       let active=false;
 
-      function open(){ active=true; view='heute'; filters={area:'',prio:''}; render(); }
+      function open(){ active=true; view='heute'; filters={area:'',prio:''}; filterOpen=false; render(); }
       function refresh(){ if(active) render(); }
 
       // ---- Bausteine ----
@@ -5170,13 +5197,25 @@ window.dispatchEvent(new CustomEvent('kompass-boot'));
         const activeProjects=[...new Set(arr.filter(t=>isOpen(t)&&t.projectId).map(t=>t.projectId))].length;
         const heutePct=heute.length?Math.round(heuteDone/heute.length*100):0;
 
-        const VIEWS=[['heute','Heute'],['woche','Diese Woche'],['ueberfaellig','Überfällig'],['spaeter','Später'],['alle','Alle'],['projekte','Projekte']];
+        // Zeitraum = kompakte Hauptleiste; „Projekte" separat & dezent
+        const TIMEVIEWS=[['heute','Heute'],['woche','Diese Woche'],['ueberfaellig','Überfällig'],['spaeter','Später'],['alle','Alle']];
 
-        // Lebensbereich-Filter nur mit tatsächlich verwendeten Bereichen
+        // Bereich: feste Liste (gewünschte Reihenfolge) + evtl. weitere tatsächlich genutzte Bereiche.
+        const AREA_ORDER=['haushalt','persoenlich','uni','beziehungen','finanzen','ehrenamt'];
         const usedAreas=[...new Set(arr.map(t=>t.lifeArea).filter(Boolean))];
+        const areaIds=[...AREA_ORDER, ...usedAreas.filter(a=>!AREA_ORDER.includes(a) && a!=='projekte')];
+        const areaLabel=a=>{ const m=areaById(a); return m?m.emoji+' '+m.label:a; };
         const areaChips=[`<button type="button" class="t-fchip${!filters.area?' active':''}" data-farea="">Alle Bereiche</button>`]
-          .concat(usedAreas.map(a=>{ const m=areaById(a); return `<button type="button" class="t-fchip${filters.area===a?' active':''}" data-farea="${a}">${m?m.emoji+' '+escapeHtml(m.label):escapeHtml(a)}</button>`; })).join('');
-        const prioChips=['hoch','mittel','niedrig'].map(p=>`<button type="button" class="t-fchip${filters.prio===p?' active':''}" data-fprio="${p}">${PRIO[p].dot} ${PRIO[p].label}</button>`).join('');
+          .concat(areaIds.map(a=>{ const m=areaById(a); return `<button type="button" class="t-fchip${filters.area===a?' active':''}" data-farea="${a}">${m?m.emoji+' '+escapeHtml(m.label):escapeHtml(a)}</button>`; }))
+          .concat([`<button type="button" class="t-fchip${view==='projekte'?' active':''}" data-projview="1">🛠️ Projekte</button>`]).join('');
+        const prioChips=[`<button type="button" class="t-fchip${!filters.prio?' active':''}" data-fprio="">Alle</button>`]
+          .concat(['hoch','mittel','niedrig'].map(p=>`<button type="button" class="t-fchip${filters.prio===p?' active':''}" data-fprio="${p}">${PRIO[p].dot} ${PRIO[p].label}</button>`)).join('');
+        // Aktive Zusatzfilter als kleine Chips (neben ⚙ Filter)
+        const activeChips=[
+          view==='projekte'?`<button type="button" class="t-active-chip" data-clear="projview">🛠️ Projekte <span class="t-active-x">×</span></button>`:'',
+          filters.area?`<button type="button" class="t-active-chip" data-clear="area">${escapeHtml(areaLabel(filters.area))} <span class="t-active-x">×</span></button>`:'',
+          filters.prio?`<button type="button" class="t-active-chip" data-clear="prio">${PRIO[filters.prio].dot} ${PRIO[filters.prio].label} <span class="t-active-x">×</span></button>`:''
+        ].join('');
 
         // Inhalt der aktuellen Ansicht
         let body='';
@@ -5208,22 +5247,25 @@ window.dispatchEvent(new CustomEvent('kompass-boot'));
           <div class="hub-intro"><h2>✅ Aufgaben</h2><p>Was du konkret zu tun hast. Einmal anlegen — erscheint automatisch in der richtigen Ansicht.</p></div>
           <div style="margin:0 0 18px;"><button type="button" class="btn-small" id="tAdd">＋ Aufgabe hinzufügen</button></div>
 
-          <div class="t-tiles">
-            ${tile('Heute', heuteDone+' / '+heute.length, heutePct+'% erledigt','t-tile-heute')}
+          <div class="t-tiles t-tiles-compact">
+            ${tile('Heute', heuteDone+' / '+heute.length, heutePct+'%','t-tile-heute')}
             ${tile('Überfällig', overdue, overdue===1?'Aufgabe':'Aufgaben', overdue?'t-tile-over':'')}
             ${tile('Diese Woche', woche, 'offen','t-tile-week')}
-            ${tile('Aktive Projekte', activeProjects, '','t-tile-proj')}
+            ${tile('Projekte', activeProjects, 'aktiv','t-tile-proj')}
           </div>
 
-          <nav class="t-viewtabs" id="tViewTabs">${VIEWS.map(([k,l])=>`<button type="button" class="t-viewtab${k===view?' active':''}" data-tview="${k}">${l}</button>`).join('')}</nav>
-
-          <div class="t-filters">
-            <div class="t-fchips">${areaChips}</div>
-            <div class="t-filters-row">
-              <button type="button" class="t-fchip t-fchip-toggle${(showPrioFilter||filters.prio)?' active':''}" id="tPrioToggle">⚙ Filter${filters.prio?' · '+PRIO[filters.prio].label:''}</button>
-              ${(filters.area||filters.prio)?`<button type="button" class="btn-text" id="tReset">Filter zurücksetzen</button>`:''}
+          <div class="t-filterbar">
+            <nav class="t-viewtabs" id="tViewTabs">${TIMEVIEWS.map(([k,l])=>`<button type="button" class="t-viewtab${(k===view)?' active':''}" data-tview="${k}">${l}</button>`).join('')}</nav>
+            <div class="t-filter-anchor">
+              <button type="button" class="t-filter-btn${(filterOpen||filters.area||filters.prio||view==='projekte')?' active':''}" id="tFilterBtn" aria-expanded="${filterOpen?'true':'false'}">⚙ Filter</button>
+              <div class="t-filter-pop"${filterOpen?'':' hidden'} id="tFilterPop">
+                <div class="t-pop-head"><span>Filter</span><button type="button" class="t-pop-close" id="tPopClose" aria-label="Schließen">×</button></div>
+                <div class="t-pop-sec"><div class="t-pop-lbl">Bereich</div><div class="t-fchips">${areaChips}</div></div>
+                <div class="t-pop-sec"><div class="t-pop-lbl">Priorität</div><div class="t-fchips">${prioChips}</div></div>
+                ${(filters.area||filters.prio||view==='projekte')?`<button type="button" class="btn-text" id="tReset">Alle Filter zurücksetzen</button>`:''}
+              </div>
             </div>
-            ${(showPrioFilter||filters.prio)?`<div class="t-fchips t-fchips-prio">${prioChips}</div>`:''}
+            ${activeChips?`<div class="t-active-chips">${activeChips}</div>`:''}
           </div>
 
           <div id="tList">${body}</div>
@@ -5234,10 +5276,19 @@ window.dispatchEvent(new CustomEvent('kompass-boot'));
         document.getElementById('tViewTabs').addEventListener('click', e=>{ const b=e.target.closest('[data-tview]'); if(b){ view=b.dataset.tview; render(); } });
         root.querySelectorAll('[data-farea]').forEach(b=> b.addEventListener('click', ()=>{ filters.area = (filters.area===b.dataset.farea?'':b.dataset.farea); render(); }));
         root.querySelectorAll('[data-fprio]').forEach(b=> b.addEventListener('click', ()=>{ filters.prio = (filters.prio===b.dataset.fprio?'':b.dataset.fprio); render(); }));
-        const prioTog=document.getElementById('tPrioToggle'); if(prioTog) prioTog.addEventListener('click', ()=>{ showPrioFilter=!showPrioFilter; if(!showPrioFilter) filters.prio=''; render(); });
-        const rst=document.getElementById('tReset'); if(rst) rst.addEventListener('click', ()=>{ filters={area:'',prio:''}; showPrioFilter=false; render(); });
+        const pv=root.querySelector('[data-projview]'); if(pv) pv.addEventListener('click', ()=>{ view = (view==='projekte'?'alle':'projekte'); render(); });
+        root.querySelectorAll('[data-clear]').forEach(b=> b.addEventListener('click', ()=>{ if(b.dataset.clear==='projview'){ view='alle'; } else { filters[b.dataset.clear]=''; } render(); }));
+        const fbtn=document.getElementById('tFilterBtn'); if(fbtn) fbtn.addEventListener('click', (e)=>{ e.stopPropagation(); filterOpen=!filterOpen; render(); });
+        const pop=document.getElementById('tFilterPop'); if(pop) pop.addEventListener('click', e=>e.stopPropagation());
+        const pclose=document.getElementById('tPopClose'); if(pclose) pclose.addEventListener('click', ()=>{ filterOpen=false; render(); });
+        const rst=document.getElementById('tReset'); if(rst) rst.addEventListener('click', ()=>{ filters={area:'',prio:''}; if(view==='projekte') view='alle'; render(); });
         root.querySelectorAll('[data-tcheck]').forEach(b=> b.addEventListener('click', (e)=>{ e.stopPropagation(); toggleDone(b.dataset.tcheck); render(); }));
         root.querySelectorAll('[data-topen]').forEach(el=> el.addEventListener('click', ()=>openDetail(el.dataset.topen)));
+        // Popover bei Klick außerhalb schließen
+        if(filterOpen && !render._popWired){
+          render._popWired=true;
+          document.addEventListener('click', function outside(){ if(filterOpen){ filterOpen=false; if(active) render(); } document.removeEventListener('click', outside); render._popWired=false; });
+        }
       }
 
       // ---- Detailansicht (mit Unteraufgaben, Verknüpfen, Bearbeiten) ----
