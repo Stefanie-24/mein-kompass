@@ -41,7 +41,7 @@ p, li, .hub-list-item, td, th, label, input, textarea, select, button{ font-size
 .hero-greet{ flex:none; }
 .hero-greet h1{ margin:0; }
 .hero-greet .date{ margin:2px 0 0; }
-.hero-photo{ flex:1 1 auto; min-width:0; height:66px; border-radius:14px; border:1px solid var(--border); background:var(--bg-soft); overflow:hidden; cursor:pointer; padding:0; background-size:cover; background-position:center; position:relative; }
+.hero-photo{ margin-left:auto; flex:0 1 260px; width:260px; height:120px; border-radius:14px; border:1px solid var(--border); background:var(--bg-soft); overflow:hidden; cursor:pointer; padding:0; background-size:cover; background-position:center; position:relative; }
 .hero-photo.is-empty::after{ content:"＋ Foto"; position:absolute; inset:0; display:flex; align-items:center; justify-content:center; font-size:12px; color:var(--text-faint); font-weight:600; }
 .hero-photo:hover{ border-color:var(--border-strong); }
 @media(max-width:700px){ .hero-photo{ display:none; } }
@@ -174,14 +174,14 @@ body{
   margin:0;
   font-family:'Fraunces',serif;
   font-weight:500;
-  font-size:clamp(30px,5vw,44px);
+  font-size:clamp(20px,2.4vw,26px);
   letter-spacing:-0.01em;
   color:var(--text);
 }
 .hero .date{
-  margin:8px 0 0;
+  margin:3px 0 0;
   color:var(--text-dim);
-  font-size:15px;
+  font-size:13px;
 }
 .bloom{
   position:absolute;
@@ -962,6 +962,8 @@ footer.foot{
 .tc-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:0 0 8px;flex-wrap:wrap;}
 .tc-head .tc-lbl{margin:0;}
 .tc-count{font-size:12px;font-weight:600;color:var(--text-dim);}
+.tc-add{margin-left:auto;flex:none;width:28px;height:28px;border-radius:50%;border:1px solid var(--rose-deep);background:none;color:var(--rose-deep);font-size:16px;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center;}
+.tc-add:hover{background:var(--rose-soft);}
 .tc-next{margin-top:16px;}
 .tc-next .tc-lbl{margin:0 0 6px;}
 .tc-evt-empty{font-size:14px;color:var(--text-dim);line-height:1.5;}
@@ -2198,6 +2200,7 @@ window.dispatchEvent(new CustomEvent('kompass-boot'));
     if(refBtn) refBtn.addEventListener('click', async ()=>{
       refBtn.classList.add('spin'); refBtn.disabled=true;
       try{ if(typeof pullFromFirestore==='function') await pullFromFirestore(); }catch(_){}
+      try{ const s=(typeof state!=='undefined'&&state.settings)||{}; if(s.apiKey && s.calendarId && typeof fetchCalendarData==='function') await fetchCalendarData(); }catch(_){}
       location.reload();
     });
     if(useFirebase()){
@@ -2675,6 +2678,7 @@ window.dispatchEvent(new CustomEvent('kompass-boot'));
         const time = ev.start && ev.start.dateTime ? start.slice(11,16) : '';
         return {id:'gcal-'+ev.id, title: ev.summary || '(ohne Titel)', date, time, category:'Google', source:'google'};
       });
+      try{ localStorage.setItem('kompass_cal_google_cache', JSON.stringify(state.calendarGoogle)); }catch(_){}
       statusEl.textContent = state.calendarGoogle.length + ' Termine geladen';
       renderCalendar();
       renderOverview();
@@ -2965,13 +2969,16 @@ window.dispatchEvent(new CustomEvent('kompass-boot'));
       + tcRing(h.mood?100:0, moodTxt, h.mood?'':'—','Stimmung');
     el.innerHTML =
       '<div class="tc-grid">'
-      + '<div class="tc-card"><div class="tc-head"><p class="tc-lbl">📌 Heute</p><span class="tc-count">'+countTxt+'</span></div><div id="tcTasks">'+taskHtml+'</div></div>'
+      + '<div class="tc-card"><div class="tc-head"><p class="tc-lbl">📌 Heute</p><span class="tc-count">'+countTxt+'</span><button type="button" class="tc-add" id="tcAdd" title="Aufgabe hinzufügen">＋</button></div><div id="tcTasks">'+taskHtml+'</div></div>'
       + '<div class="tc-card"><p class="tc-lbl">🌿 Wellness</p><div class="tc-rings">'+wellness+'</div>'
       +   '<p class="tc-hint">Tippe unten in „Gesundheit", um Wasser, Schlaf &amp; Stimmung zu tracken.</p></div>'
       + '</div>';
     el.querySelectorAll('[data-toggle]').forEach(b=> b.addEventListener('click', ()=>{ if(typeof Hub!=='undefined'&&Hub.cockpitToggle){ Hub.cockpitToggle(b.dataset.toggle); renderTodayCockpit(); } }));
     el.querySelectorAll('.tc-txt[data-open]').forEach(s=> s.addEventListener('click', ()=>{ if(typeof Hub!=='undefined'&&Hub.cockpitOpenTask) Hub.cockpitOpenTask(s.dataset.open); }));
+    const tcAddBtn=document.getElementById('tcAdd'); if(tcAddBtn) tcAddBtn.addEventListener('click', ()=>{ if(typeof Hub!=='undefined'&&Hub.cockpitAddTask) Hub.cockpitAddTask(); });
   }
+  // Dashboard-Refresh-Hook (von den Task-Funktionen aufgerufen)
+  window.__refreshDash = function(){ try{ renderTodayCockpit(); }catch(e){} };
 
   // ================= FINANZEN =================
   const finForm = document.getElementById('financeForm');
@@ -4028,6 +4035,7 @@ window.dispatchEvent(new CustomEvent('kompass-boot'));
     // State aus (lokalem oder frisch aus Cloud gepulltem) Speicher neu einlesen
     state.finance = load(KEYS.finance, []);
     state.calendar = load(KEYS.calendar, []);
+    try{ state.calendarGoogle = JSON.parse(localStorage.getItem('kompass_cal_google_cache')||'[]'); }catch(_){ state.calendarGoogle = []; }
     state.cycle = load(KEYS.cycle, {periodStarts:[], symptoms:[]});
     state.health = load(KEYS.health, []);
     state.notes = load(KEYS.notes, []);
@@ -4081,6 +4089,11 @@ window.dispatchEvent(new CustomEvent('kompass-boot'));
     updateUniLaunchSub();
     renderOverview();
     Hub.init();
+    window.__refreshDash = function(){ try{ renderTodayCockpit(); renderDashTop(); }catch(e){} };
+    // Google Kalender beim Start automatisch aktualisieren (falls verknüpft)
+    if(state.settings && state.settings.apiKey && state.settings.calendarId && typeof fetchCalendarData==='function'){
+      setTimeout(()=>{ fetchCalendarData().catch(()=>{}); }, 400);
+    }
   }
 
   /* =========================================================
@@ -5382,6 +5395,7 @@ window.dispatchEvent(new CustomEvent('kompass-boot'));
         }, data||{});
         arr.unshift(item); persist('task', arr);
         if(item.projectId) syncProjectLink(item.id, '', item.projectId);
+        if(window.__refreshDash) window.__refreshDash();
         return item;
       }
       function save(id, patch){
@@ -5394,9 +5408,10 @@ window.dispatchEvent(new CustomEvent('kompass-boot'));
         }
         const res = update('task', id, patch);
         if('projectId' in patch && patch.projectId!==oldPid) syncProjectLink(id, oldPid, patch.projectId||'');
+        if(window.__refreshDash) window.__refreshDash();
         return res;
       }
-      function del(id){ removeWithLinks('task', id); }
+      function del(id){ removeWithLinks('task', id); if(window.__refreshDash) window.__refreshDash(); }
 
       // Status per Checkbox umschalten (offen/inarbeit -> erledigt, erledigt -> offen)
       function toggleDone(id){
@@ -6168,7 +6183,7 @@ window.dispatchEvent(new CustomEvent('kompass-boot'));
     }
     function cockpitOpenTask(id){ Tasks.openDetail(id); }
 
-    return { init, switchLevel, renderHome, cockpitTodayTasks, cockpitToggle, cockpitOpenTask };
+    return { init, switchLevel, renderHome, cockpitTodayTasks, cockpitToggle, cockpitOpenTask, cockpitAddTask: ()=>Tasks.openForm() };
   })();
 
 })();
