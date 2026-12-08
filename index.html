@@ -7,23 +7,44 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.3/chart.umd.min.js"></script>
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Anton&family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Quicksand:wght@400;500;600;700&family=Inter+Tight:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap');
-/* Ganze Seite in der Display-Schrift „Anton" — luftiger für angenehme Lesbarkeit */
-body, body *:not(input):not(textarea):not(select){ font-family:'Anton', system-ui, sans-serif !important; letter-spacing:0.035em !important; line-height:1.55 !important; word-spacing:0.06em; }
-input, textarea, select{ font-family:'Anton', system-ui, sans-serif !important; letter-spacing:0.035em !important; }
-/* Fließtext / kleine Labels größer, damit nichts gedrückt wirkt */
-body{ font-size:19.5px !important; }
-p, li, .hub-list-item, td, th, label, input, textarea, select, button{ font-size:17.5px !important; letter-spacing:0.04em !important; }
-.area-count, .card-sub{ font-size:16px !important; letter-spacing:0.04em !important; }
-.clt-lb, .area-card h3{ font-size:19px !important; letter-spacing:0.03em !important; }
+/* Komplett in normaler, dezenter Schrift (Quicksand) — keine dicke Display-Schrift mehr */
+body, body *{ font-family:'Quicksand', system-ui, sans-serif !important; letter-spacing:0 !important; word-spacing:normal !important; }
+.hero h1, .hero #greeting{ font-weight:600 !important; }
+.hero .eyebrow{ font-weight:600 !important; }
+body{ font-size:16px !important; }
+p, li, .hub-list-item, td, th, label, input, textarea, select, button{ font-size:15px !important; }
+.area-count, .card-sub{ font-size:13.5px !important; }
+.clt-lb{ font-size:15px !important; }
 
-/* Knowledge Hub + Journal (teilen sich #viewHub): schlanke, ruhige Schrift statt der fetten Anton */
-#viewHub, #viewHub *{ font-family:'Quicksand', system-ui, sans-serif !important; letter-spacing:0 !important; word-spacing:normal !important; }
-#viewHub .area-card h3{ font-size:19px !important; font-weight:700 !important; }
-#viewHub .area-count{ font-size:14.5px !important; font-weight:500 !important; }
-#viewHub .hub-list-item, #viewHub p, #viewHub li, #viewHub .link-card-url{ font-size:16px !important; font-weight:500 !important; }
-#viewHub .hub-intro h2{ font-size:30px !important; font-weight:700 !important; }
-#viewHub .hub-group-title{ font-size:16px !important; font-weight:700 !important; color:var(--rose-deep) !important; letter-spacing:.02em !important; margin:22px 2px 12px !important; }
+/* Knowledge Hub + Journal (#viewHub): Größen */
+#viewHub .area-card h3{ font-size:15px !important; font-weight:700 !important; }
+#viewHub .area-count{ font-size:13px !important; font-weight:500 !important; }
+#viewHub .hub-list-item, #viewHub p, #viewHub li, #viewHub .link-card-url{ font-size:15px !important; font-weight:500 !important; }
+#viewHub .hub-intro h2{ font-size:26px !important; font-weight:700 !important; }
+#viewHub .hub-group-title{ font-size:15px !important; font-weight:700 !important; color:var(--rose-deep) !important; letter-spacing:.02em !important; margin:20px 2px 10px !important; }
 #viewHub .hub-group-title:first-of-type{ margin-top:6px !important; }
+
+/* Hub-Kacheln: kleiner & rote Umrandung (Bordeaux), einheitlich */
+#viewHub .area-card{ border:1.5px solid var(--rose-deep) !important; border-radius:10px !important; padding:13px 10px !important; min-height:0 !important; box-shadow:none !important; gap:3px !important; }
+#viewHub .hub-areas{ gap:10px !important; }
+
+/* Obere horizontale Navigation entfällt — ersetzt durch ☰-Menü */
+.level-nav{ display:none !important; }
+.menu-btn{ background:none; border:1px solid var(--border-strong); border-radius:9px; width:40px; height:36px; font-size:18px; line-height:1; color:var(--rose-deep); cursor:pointer; display:flex; align-items:center; justify-content:center; }
+.menu-btn:hover{ background:var(--surface-hover); }
+.hero-round-btn{ background:none; border:1px solid rgba(75,70,60,0.26); border-radius:50%; width:34px; height:34px; font-size:15px; line-height:1; color:var(--text-dim); cursor:pointer; display:flex; align-items:center; justify-content:center; }
+.hero-round-btn:hover{ background:var(--surface-hover); color:var(--rose-deep); }
+/* Einstellungen standardmäßig versteckt — nur über den ⚙-Knopf */
+#settingsPanel{ display:none; }
+#settingsPanel.is-open{ display:block; }
+.nav-drawer{ position:fixed; inset:0; z-index:9000; background:rgba(60,30,36,0.28); display:flex; }
+.nav-drawer[hidden]{ display:none; }
+.nav-drawer-panel{ width:270px; max-width:82vw; height:100%; background:var(--surface); border-right:1px solid var(--border-strong); box-shadow:2px 0 24px rgba(75,70,60,0.18); padding:22px 16px; display:flex; flex-direction:column; gap:8px; animation:navslide .16s ease; }
+@keyframes navslide{ from{ transform:translateX(-14px); opacity:.6; } to{ transform:none; opacity:1; } }
+.nav-drawer-title{ font-size:11px; letter-spacing:.1em; text-transform:uppercase; color:var(--text-faint); margin:0 4px 10px; }
+.nav-item{ text-align:left; background:none; border:1px solid transparent; border-radius:10px; padding:12px 14px; font-size:15px !important; font-weight:600; color:var(--text); cursor:pointer; transition:background .12s ease; }
+.nav-item:hover{ background:var(--surface-hover); }
+.nav-item.active{ background:var(--rose-soft); color:var(--rose-deep); border-color:var(--rose-deep); }
 
 :root{
   /* Beige Seite, Bordeaux-Schrift & -Akzente */
@@ -1329,12 +1350,13 @@ input[type=file]{font-family:'Quicksand',sans-serif;font-size:13px;color:var(--t
 #jrView .grid-2{margin-bottom:18px;}
 #jrView .grid-2 .card{margin-bottom:0;}
 .row-between{display:flex;align-items:center;justify-content:space-between;gap:10px;}
-.jr-tabs{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin:0 0 20px;position:sticky;top:56px;z-index:20;
-  background:rgba(251,243,236,0.9);backdrop-filter:blur(6px);padding:8px 0;border-radius:12px;}
-.jr-tab{border:1px solid var(--border-strong);background:var(--surface);color:var(--text-dim);
-  font-family:'Quicksand',sans-serif;font-weight:600;font-size:12.5px;padding:7px 14px;border-radius:999px;cursor:pointer;transition:background .12s ease,color .12s ease;}
-.jr-tab:hover:not(.active){background:var(--surface-hover);}
-.jr-tab.active{background:var(--rose-deep);color:#FFFDF8;border-color:var(--rose-deep);}
+.jr-tabs{display:flex;gap:20px;flex-wrap:wrap;justify-content:flex-start;margin:0 0 18px;padding:0 2px 2px;border-bottom:1px solid var(--border);}
+.jr-tab{border:none;background:none;color:var(--text-dim);
+  font-family:'Quicksand',sans-serif;font-weight:600;font-size:14px;padding:6px 1px;cursor:pointer;border-bottom:2px solid transparent;transition:color .12s ease;}
+.jr-tab:hover:not(.active){color:var(--text);}
+.jr-tab.active{background:none;color:var(--rose-deep);border-bottom-color:var(--rose-deep);}
+.jr-actions{display:flex;flex-wrap:wrap;gap:10px;align-items:stretch;}
+.jr-actions .btn-small{margin:0;}
 .jr-label{font-family:'Quicksand',sans-serif;font-size:12px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--rose-deep);margin:0 0 12px;}
 .jr-textarea{width:100%;border:1px solid var(--border-strong);border-radius:10px;padding:10px 14px;font-family:'Quicksand',sans-serif;font-size:14px;line-height:1.6;color:var(--text);background:var(--bg-soft);outline:none;resize:vertical;}
 .jr-textarea:focus{border-color:var(--rose);}
@@ -1462,8 +1484,14 @@ window.dispatchEvent(new CustomEvent('kompass-boot'));
 
   <header class="hero">
     <div style="display:flex;justify-content:space-between;align-items:center;">
-      <p class="eyebrow" style="margin:0;">— Kompass —</p>
-      <button id="logoutBtn" type="button" style="background:none;border:1px solid rgba(75,70,60,0.26);border-radius:8px;padding:5px 12px;font-family:'Quicksand',sans-serif;font-size:11px;color:var(--text-faint);cursor:pointer;">abmelden</button>
+      <div style="display:flex;align-items:center;gap:12px;">
+        <button id="menuBtn" class="menu-btn" type="button" aria-label="Menü öffnen">☰</button>
+        <p class="eyebrow" style="margin:0;">— Kompass —</p>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px;">
+        <button id="settingsBtn" type="button" class="hero-round-btn" aria-label="Einstellungen" title="Einstellungen">⚙</button>
+        <button id="logoutBtn" type="button" style="background:none;border:1px solid rgba(75,70,60,0.26);border-radius:999px;padding:6px 14px;font-family:'Quicksand',sans-serif;font-size:12px;color:var(--text-faint);cursor:pointer;">abmelden</button>
+      </div>
     </div>
     <h1 id="greeting">Guten Tag</h1>
     <p class="date" id="todayDate"></p>
@@ -1484,6 +1512,16 @@ window.dispatchEvent(new CustomEvent('kompass-boot'));
     <button type="button" class="level-tab" data-level="hub" aria-selected="false"><span>🧠</span> Knowledge Hub</button>
     <button type="button" class="level-tab" data-level="journal" aria-selected="false"><span>📔</span> Journal</button>
   </nav>
+
+  <!-- Seiten-Menü (über ☰ oben links) -->
+  <div id="navDrawer" class="nav-drawer" hidden>
+    <div class="nav-drawer-panel" role="menu" aria-label="Bereiche">
+      <p class="nav-drawer-title">Bereiche</p>
+      <button type="button" class="nav-item active" data-level="kompass">🧭 Kompass</button>
+      <button type="button" class="nav-item" data-level="hub">🧠 Knowledge Hub</button>
+      <button type="button" class="nav-item" data-level="journal">📔 Journal</button>
+    </div>
+  </div>
 
   <!-- ===== KOMPASS-EBENE (bestehendes Dashboard) ===== -->
   <div id="viewKompass">
@@ -2041,6 +2079,12 @@ window.dispatchEvent(new CustomEvent('kompass-boot'));
     const logoutLink = document.getElementById('logoutLink');
     if(logoutLink) logoutLink.addEventListener('click', e=>{ e.preventDefault(); handleLogout(); });
     document.getElementById('logoutBtn').addEventListener('click', handleLogout);
+    const setBtn = document.getElementById('settingsBtn');
+    if(setBtn) setBtn.addEventListener('click', ()=>{
+      const p = document.getElementById('settingsPanel'); if(!p) return;
+      const open = p.classList.toggle('is-open');
+      if(open){ p.open = true; p.scrollIntoView({behavior:'smooth', block:'start'}); }
+    });
     if(useFirebase()){
       showLogin();
       document.getElementById('loginBtn').addEventListener('click', doLogin);
@@ -2048,20 +2092,13 @@ window.dispatchEvent(new CustomEvent('kompass-boot'));
       window.addEventListener('kompass-auth', async (e)=>{
         if(e.detail.user){
           hideLogin();
-          // Cloud-Daten in den lokalen Cache holen; danach reload,
-          // damit alle Handler/Formulare mit dem frischen State starten.
-          const alreadyLoaded = sessionStorage.getItem('kompass_cloud_loaded');
-          await pullFromFirestore();
-          if(!alreadyLoaded){
-            sessionStorage.setItem('kompass_cloud_loaded', '1');
-            location.reload();
-            return;
-          }
+          // Cloud-Daten in den lokalen Cache holen — aber die App NICHT blockieren:
+          // höchstens 3,5 s warten, dann mit dem lokalen Cache starten. Kein Reload mehr.
+          sessionStorage.setItem('kompass_cloud_loaded', '1');
+          const pull = pullFromFirestore();
+          await Promise.race([ pull, new Promise(r=>setTimeout(r, 3500)) ]);
           initApp();
           if(cloudSyncError) showSyncBanner();
-          // Auto-Sync beim Zurückkehren auf den Tab (Handy ↔ Laptop)
-          document.addEventListener('visibilitychange', ()=>{ if(!document.hidden) cloudRefreshOnReturn(); });
-          window.addEventListener('focus', cloudRefreshOnReturn);
         } else {
           sessionStorage.removeItem('kompass_cloud_loaded');
           showLogin();
@@ -2156,7 +2193,8 @@ window.dispatchEvent(new CustomEvent('kompass-boot'));
     if(!useFirebase() || !fb() || !fb().currentUser) return false;
     const uid = fb().currentUser.uid;
     let changed = false;
-    for(const key of Object.values(KEYS)){
+    // Alle Schlüssel PARALLEL laden (vorher nacheinander = sehr langsam).
+    await Promise.all(Object.values(KEYS).map(async key=>{
       try{
         const ref = fb().doc(fb().db, 'users', uid, 'kompass', key);
         const snap = await fb().getDoc(ref);
@@ -2171,7 +2209,7 @@ window.dispatchEvent(new CustomEvent('kompass-boot'));
         if(err && err.code === 'permission-denied') cloudSyncError = 'permission-denied';
         console.warn('Konnte '+key+' nicht aus Cloud laden', err);
       }
-    }
+    }));
     return changed;
   }
 
@@ -2610,7 +2648,7 @@ window.dispatchEvent(new CustomEvent('kompass-boot'));
 
   // Kachel-Leiste: räumt den Kompass auf. Jede Kachel öffnet genau ihre Detail-Karte.
   const CARD_TILES = [
-    ['card-finance','💰','Finanzen'],['card-calendar','🗓️','Kalender'],['card-cycle','🌙','Zyklus'],
+    ['card-finance','💰','Finanzen'],['card-calendar','🗓️','Kalender'],
     ['card-health','🩺','Gesundheit'],['card-book','✍️','Mein Buch'],['card-dream','💭','Träume'],
     ['card-habits','🔁','Gewohnheiten'],['card-reading','📚','Bücher']
   ];
@@ -4104,9 +4142,23 @@ window.dispatchEvent(new CustomEvent('kompass-boot'));
         b.classList.toggle('active', on);
         b.setAttribute('aria-selected', String(on));
       });
+      document.querySelectorAll('#navDrawer .nav-item').forEach(b=> b.classList.toggle('active', b.dataset.level===level));
+      closeNavDrawer();
       if(level==='hub') renderHome();
       else if(level==='journal') Journal.open();
       window.scrollTo({top:0, behavior:'smooth'});
+    }
+    // ---- Seiten-Menü (☰) ----
+    function openNavDrawer(){ const d=document.getElementById('navDrawer'); if(d) d.hidden=false; }
+    function closeNavDrawer(){ const d=document.getElementById('navDrawer'); if(d) d.hidden=true; }
+    function wireNavDrawer(){
+      const btn=document.getElementById('menuBtn'); const d=document.getElementById('navDrawer');
+      if(btn && !btn._wired){ btn._wired=true; btn.addEventListener('click', openNavDrawer); }
+      if(d && !d._wired){
+        d._wired=true;
+        d.addEventListener('click', e=>{ if(e.target===d) closeNavDrawer(); });
+        d.querySelectorAll('.nav-item').forEach(b=> b.addEventListener('click', ()=> switchLevel(b.dataset.level)));
+      }
     }
 
     // ---- Modal-Helfer ----
@@ -4806,7 +4858,7 @@ window.dispatchEvent(new CustomEvent('kompass-boot'));
           <div id="inboxList">${inbox.length?inbox.map(inboxItemHtml).join(''):'<p class="hub-empty" style="padding:14px;">Nichts offen — schön aufgeräumt.</p>'}</div>
         </section>
 
-        <section class="card">
+        <section class="card" hidden style="display:none;">
           <div class="card-head"><h2 style="color:var(--rose-deep);">🕓 Zuletzt hinzugefügt</h2></div>
           <div>${recent.length?recent.map(it=>listItemHtml(it._type,it)).join(''):'<p class="hub-empty" style="padding:14px;">Noch nichts erfasst. Nutze ＋ unten rechts.</p>'}</div>
         </section>
@@ -5563,15 +5615,16 @@ window.dispatchEvent(new CustomEvent('kompass-boot'));
             <label class="jr-label" for="journalTextArea">Journal</label>
             <textarea id="journalTextArea" class="jr-textarea" style="min-height:150px;" placeholder="Was beschäftigt dich heute …">${escapeHtml(ciState.journalText)}</textarea>
             <div style="margin-top:16px;padding-top:14px;border-top:1px solid var(--border);">
-              <button type="button" class="btn-small" id="extractBtn">✨ Erkenntnisse aus diesem Eintrag extrahieren</button>
-              <button type="button" class="btn-small" id="jrLinkBtn" style="background:var(--surface-hover);color:var(--text);margin-left:6px;">🔗 Mit Hub verknüpfen</button>
-              <p style="margin:6px 0 0;font-size:11px;color:var(--text-faint);">Speichere den Eintrag zuerst — die KI wird nur auf Wunsch aufgerufen.</p>
+              <div class="jr-actions">
+                <button type="button" class="btn-small" id="extractBtn">✨ Erkenntnisse aus diesem Eintrag extrahieren</button>
+                <button type="button" class="btn-small" id="jrLinkBtn" style="background:var(--surface-hover);color:var(--text);">🔗 Mit Hub verknüpfen</button>
+              </div>
+              <p style="margin:12px 0 0;font-size:11px;color:var(--text-faint);">Speichere den Eintrag zuerst — die KI wird nur auf Wunsch aufgerufen.</p>
               <div id="extractResult" style="margin-top:10px;"></div>
             </div>
           </div>
           <div class="card"><p class="jr-label">Reflexionsfragen</p><p style="margin:0 0 14px;font-size:11.5px;color:var(--text-faint);">Optional — beantworte, was dich anspricht.</p><div id="reflectionList">${REFLECTION_QUESTIONS.map(q=>`<div style="margin-bottom:16px;"><label for="refl-${q.id}" style="display:block;font-size:13px;font-weight:600;color:var(--text);margin-bottom:6px;">${escapeHtml(q.text)}</label><textarea id="refl-${q.id}" class="jr-textarea" data-reflection="${q.id}" style="min-height:64px;" placeholder="Deine Gedanken …">${escapeHtml(ciState.reflections[q.id]||'')}</textarea></div>`).join('')}</div></div>
           <div class="card"><p class="jr-label">Gewohnheiten</p><div class="habit-grid" id="habitGrid">${ciHabits.map(h=>`<button type="button" class="habit-btn ${ciState.habitsCompleted.includes(h.id)?'active':''}" data-habit="${h.id}"><span>${h.icon||'✨'}</span><span>${escapeHtml(h.name)}</span></button>`).join('')}</div><div style="display:flex;gap:8px;margin-top:12px;"><input type="text" id="newHabitInput" class="jr-input" placeholder="Eigene Gewohnheit hinzufügen …" style="flex:1;"><button type="button" class="btn-small" id="addHabitBtn">+ Hinzufügen</button></div></div>
-          <div class="card"><p class="jr-label">Lebensbereiche</p><div class="grid-2" id="lifeAreaGrid">${LIFE_AREAS.map(a=>sliderRow('la-'+a.id, a.label, ciState.lifeAreaRatings[a.id]??5)).join('')}</div></div>
           <div class="card"><p class="jr-label">Ziele — hast du heute etwas dafür getan?</p><div id="goalCheckList">${ciGoals.length===0?`<p style="color:var(--text-faint);font-size:13px;">Noch keine Ziele — leg im Bereich „Ziele & Projekte" dein erstes an.</p>`:ciGoals.map(goalCheckRow).join('')}</div></div>
           <div class="row-between" style="position:sticky;bottom:16px;background:var(--bg-soft);padding:10px;border-radius:12px;"><span id="saveStatus" style="font-size:12px;color:var(--sage-deep);"></span><button type="button" class="btn-small" id="saveCheckinBtn">Check-in speichern</button></div>`;
         wireCheckinEvents();
@@ -5868,6 +5921,7 @@ window.dispatchEvent(new CustomEvent('kompass-boot'));
       document.getElementById('levelNav').addEventListener('click', e=>{
         const b = e.target.closest('.level-tab'); if(b) switchLevel(b.dataset.level);
       });
+      wireNavDrawer();
       document.getElementById('quickAddFab').addEventListener('click', openQuickAdd);
       document.getElementById('modalClose').addEventListener('click', closeModal);
       document.getElementById('modalOverlay').addEventListener('click', e=>{
