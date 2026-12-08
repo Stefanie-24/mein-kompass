@@ -951,6 +951,37 @@ footer.foot{
 .k-section-title{font-family:'Anton',system-ui,sans-serif;font-weight:400;font-size:15px;letter-spacing:.08em;text-transform:uppercase;color:var(--rose-deep);margin:6px 2px 12px;}
 .k-section-title-sm{font-size:12.5px;color:var(--text-dim);margin:2px 2px 8px;}
 
+/* ===== Neue Startseite: Kalender + Kontostand ===== */
+.dash-top{margin:0 0 20px;}
+.dash-grid{display:grid;grid-template-columns:1.7fr 1fr;gap:16px;}
+@media(max-width:820px){.dash-grid{grid-template-columns:1fr;}}
+.dt-cal, .bk-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:18px 20px;box-shadow:0 1px 3px rgba(75,70,60,0.04);}
+.dt-lbl{font-weight:700;font-size:11px;letter-spacing:.07em;text-transform:uppercase;color:var(--rose-deep);margin:0 0 10px;}
+.dt-cal-inner{display:grid;grid-template-columns:auto 1fr;gap:20px;align-items:start;}
+@media(max-width:560px){.dt-cal-inner{grid-template-columns:1fr;}}
+.mc-title{font-size:14px;font-weight:700;color:var(--text);text-transform:capitalize;margin:0 0 8px;}
+.mc-wdrow,.mc-grid{display:grid;grid-template-columns:repeat(7,26px);gap:3px;}
+.mc-wd{font-size:10px;color:var(--text-faint);text-align:center;font-weight:600;}
+.mc-day{width:26px;height:26px;display:flex;align-items:center;justify-content:center;font-size:12px;color:var(--text);border-radius:7px;position:relative;}
+.mc-empty{visibility:hidden;}
+.mc-today{background:var(--rose-deep);color:#FFFDF8;font-weight:700;}
+.mc-has:not(.mc-today)::after{content:"";position:absolute;bottom:3px;left:50%;transform:translateX(-50%);width:4px;height:4px;border-radius:50%;background:var(--rose-deep);}
+.dt-ev-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:7px;}
+.dt-ev{display:flex;gap:10px;align-items:baseline;font-size:13px;}
+.dt-ev-date{flex:none;font-weight:700;color:var(--rose-deep);min-width:42px;}
+.dt-ev-title{color:var(--text);}
+.dt-empty{font-size:12.5px;color:var(--text-faint);list-style:none;}
+.bk-card{display:flex;flex-direction:column;}
+.bk-balance{font-size:30px;font-weight:700;color:var(--text);margin:0 0 6px;letter-spacing:-0.01em;}
+.bk-sheet{align-self:flex-start;font-size:12px;font-weight:600;color:var(--rose-deep);text-decoration:none;background:none;border:none;padding:0;cursor:pointer;margin:0 0 12px;}
+.bk-sheet:hover{text-decoration:underline;}
+.bk-sub{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--text-faint);margin:4px 0 6px;}
+.bk-list{list-style:none;margin:0 0 12px;padding:0;display:flex;flex-direction:column;gap:5px;}
+.bk-row{display:flex;justify-content:space-between;gap:10px;font-size:13px;color:var(--text);}
+.bk-amt{color:var(--rose);font-weight:600;white-space:nowrap;}
+.bk-open{margin-top:auto;align-self:flex-start;background:none;border:1px solid var(--rose-deep);color:var(--rose-deep);border-radius:999px;padding:7px 16px;font-size:12.5px;font-weight:600;cursor:pointer;}
+.bk-open:hover{background:var(--rose-soft);}
+
 /* ---- Kachel-Leiste + eingeklappte Detail-Karten ---- */
 .card-launch{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin:0 0 8px;}
 @media(max-width:820px){.card-launch{grid-template-columns:repeat(3,1fr);}}
@@ -1520,15 +1551,25 @@ window.dispatchEvent(new CustomEvent('kompass-boot'));
       <button type="button" class="nav-item active" data-level="kompass">🧭 Kompass</button>
       <button type="button" class="nav-item" data-level="hub">🧠 Knowledge Hub</button>
       <button type="button" class="nav-item" data-level="journal">📔 Journal</button>
+      <p class="nav-drawer-title" style="margin-top:16px;">Weitere</p>
+      <button type="button" class="nav-item nav-mod" data-card="card-finance">💰 Finanzen</button>
+      <button type="button" class="nav-item nav-mod" data-card="card-calendar">🗓️ Kalender</button>
+      <button type="button" class="nav-item nav-mod" data-card="card-health">🩺 Gesundheit</button>
+      <button type="button" class="nav-item nav-mod" data-card="card-book">✍️ Mein Buch</button>
+      <button type="button" class="nav-item nav-mod" data-card="card-dream">💭 Träume</button>
+      <button type="button" class="nav-item nav-mod" data-card="card-habits">🔁 Gewohnheiten</button>
+      <button type="button" class="nav-item nav-mod" data-card="card-reading">📚 Bücher</button>
     </div>
   </div>
 
   <!-- ===== KOMPASS-EBENE (bestehendes Dashboard) ===== -->
   <div id="viewKompass">
 
-  <div class="week-strip" id="weekStrip" aria-hidden="true"></div>
+  <div class="week-strip" id="weekStrip" aria-hidden="true" style="display:none;"></div>
 
-  <div class="photo-duo" id="photoDuo"></div>
+  <div class="photo-duo" id="photoDuo" style="display:none;"></div>
+
+  <section class="dash-top" id="dashTop"></section>
 
   <section class="today-cockpit" id="todayCockpit"></section>
 
@@ -1601,7 +1642,7 @@ window.dispatchEvent(new CustomEvent('kompass-boot'));
     <span class="uni-launch-arrow">→</span>
   </button>
 
-  <div class="card-launch" id="cardLaunch"></div>
+  <div class="card-launch" id="cardLaunch" style="display:none;"></div>
 
   <main class="grid grid-collapsed" id="kompassGrid">
 
@@ -2700,18 +2741,68 @@ window.dispatchEvent(new CustomEvent('kompass-boot'));
     const settings = document.getElementById('settingsPanel');
     const photoDuo = document.getElementById('photoDuo');
     if(cockpit && uni) cockpit.after(uni);
-    if(launch && !document.getElementById('quickAccessTitle')){
-      const h = document.createElement('h2');
-      h.id = 'quickAccessTitle'; h.className = 'k-section-title'; h.textContent = 'Schnellzugriff';
-      launch.before(h);
-    }
-    if(photoDuo && !document.getElementById('momenteTitle')){
-      const m = document.createElement('h2');
-      m.id = 'momenteTitle'; m.className = 'k-section-title k-section-title-sm'; m.textContent = 'Momente';
-      photoDuo.before(m);
-    }
     if(settings){ view.appendChild(settings); }  // Verbindungen ganz nach unten
     view._reordered = true;
+  }
+
+  // Neue Startseiten-Reihe: Mini-Kalender + Termine (2 Wochen) links, Kontostand rechts.
+  function renderDashTop(){
+    const el = document.getElementById('dashTop'); if(!el) return;
+    const todayStr = todayISO();
+    // --- Mini-Monatskalender ---
+    const now = new Date();
+    const y = now.getFullYear(), m = now.getMonth();
+    const firstWd = (new Date(y,m,1).getDay()+6)%7; // Mo=0
+    const daysInMonth = new Date(y, m+1, 0).getDate();
+    const evDates = new Set((typeof allCalendarEvents==='function'?allCalendarEvents():[]).map(e=>e.date));
+    const wd = ['Mo','Di','Mi','Do','Fr','Sa','So'].map(d=>'<div class="mc-wd">'+d+'</div>').join('');
+    let cells = '';
+    for(let i=0;i<firstWd;i++) cells += '<div class="mc-day mc-empty"></div>';
+    for(let d=1; d<=daysInMonth; d++){
+      const iso = y+'-'+String(m+1).padStart(2,'0')+'-'+String(d).padStart(2,'0');
+      let c = 'mc-day';
+      if(iso===todayStr) c += ' mc-today';
+      if(evDates.has(iso)) c += ' mc-has';
+      cells += '<div class="'+c+'">'+d+'</div>';
+    }
+    const monthName = now.toLocaleDateString('de-DE', {month:'long', year:'numeric'});
+    // --- Termine der nächsten 2 Wochen ---
+    const horizon = new Date(); horizon.setDate(horizon.getDate()+14);
+    const hiso = horizon.toISOString().slice(0,10);
+    const evs = (typeof upcomingEvents==='function'?upcomingEvents():[]).filter(e=>e.date<=hiso).slice(0,8);
+    const evHtml = evs.length
+      ? evs.map(e=>'<li class="dt-ev"><span class="dt-ev-date">'+dateFmtShort(e.date)+'</span><span class="dt-ev-title">'+escapeHtml(e.title)+'</span></li>').join('')
+      : '<li class="dt-empty">Keine Termine in den nächsten 2 Wochen.</li>';
+    // --- Kontostand ---
+    const combined = (typeof allFinance==='function'?allFinance():[]);
+    const calcBal = combined.reduce((s,e)=> s + (e.type==='income'? e.amount : -e.amount), 0);
+    const bal = (state.financeSheetBalance!=null) ? state.financeSheetBalance : calcBal;
+    const expenses = combined.filter(e=>e.type==='expense').sort((a,b)=>(b.date||'').localeCompare(a.date||'')).slice(0,3);
+    const expHtml = expenses.length
+      ? expenses.map(e=>'<li class="bk-row"><span class="bk-cat">'+escapeHtml(e.category||'—')+'</span><span class="bk-amt">-'+eur.format(e.amount)+'</span></li>').join('')
+      : '<li class="dt-empty">Noch keine Ausgaben erfasst.</li>';
+    const sheetUrl = state.settings.sheetEmbed || (state.settings.sheetId ? 'https://docs.google.com/spreadsheets/d/'+state.settings.sheetId+'/edit' : '');
+
+    el.innerHTML =
+      '<div class="dash-grid">'
+      + '<section class="card dt-cal">'
+      +   '<div class="dt-cal-inner">'
+      +     '<div class="mc"><div class="mc-title">'+monthName+'</div><div class="mc-wdrow">'+wd+'</div><div class="mc-grid">'+cells+'</div></div>'
+      +     '<div class="dt-events"><p class="dt-lbl">Termine · nächste 2 Wochen</p><ul class="dt-ev-list">'+evHtml+'</ul></div>'
+      +   '</div>'
+      + '</section>'
+      + '<section class="card bk-card">'
+      +   '<p class="dt-lbl">Kontostand</p>'
+      +   '<div class="bk-balance">'+eur.format(bal)+'</div>'
+      +   (sheetUrl ? '<a class="bk-sheet" href="'+sheetUrl+'" target="_blank" rel="noopener">Sheet öffnen ↗</a>' : '<button type="button" class="bk-sheet bk-sheet-btn" id="bkSetup">Sheet verknüpfen</button>')
+      +   '<p class="bk-sub">Letzte Ausgaben</p><ul class="bk-list">'+expHtml+'</ul>'
+      +   '<button type="button" class="bk-open" id="bkOpen">Finanzen öffnen →</button>'
+      + '</section>'
+      + '</div>';
+    const bkOpen = document.getElementById('bkOpen');
+    if(bkOpen) bkOpen.addEventListener('click', ()=>{ if(window.openKompassCard) window.openKompassCard('card-finance'); });
+    const bkSetup = document.getElementById('bkSetup');
+    if(bkSetup) bkSetup.addEventListener('click', ()=>{ const b=document.getElementById('settingsBtn'); if(b) b.click(); });
   }
 
   function renderTodayCockpit(){
@@ -2734,18 +2825,12 @@ window.dispatchEvent(new CustomEvent('kompass-boot'));
     const wellness = tcRing(water!=null?Math.min(100,water/8*100):0,'💧',(water!=null?water+' Gl':'–'),'Wasser')
       + tcRing(sleep!=null?Math.min(100,sleep/8*100):0,'😴',(sleep!=null?sleep+' h':'–'),'Schlaf')
       + tcRing(h.mood?100:0, moodTxt, h.mood?'':'—','Stimmung');
-    // Nächster Termin
-    const ev = (typeof upcomingEvents==='function') ? upcomingEvents()[0] : null;
-    const evHtml = ev
-      ? '<div class="tc-evt">'+dateFmtShort(ev.date)+(ev.time?' · '+ev.time:'')+' · '+escapeHtml(ev.title)+'</div>'
-      : '<div class="tc-evt-empty">Keine anstehenden Termine. Ein bisschen Luft im Kalender tut auch gut. 🌿</div>';
     el.innerHTML =
       '<div class="tc-grid">'
       + '<div class="tc-card"><div class="tc-head"><p class="tc-lbl">📌 Heute</p><span class="tc-count">'+countTxt+'</span></div><div id="tcTasks">'+taskHtml+'</div></div>'
       + '<div class="tc-card"><p class="tc-lbl">🌿 Wellness</p><div class="tc-rings">'+wellness+'</div>'
       +   '<p class="tc-hint">Tippe unten in „Gesundheit", um Wasser, Schlaf &amp; Stimmung zu tracken.</p></div>'
-      + '</div>'
-      + '<div class="tc-card tc-next"><p class="tc-lbl">📅 Nächster Termin</p>'+evHtml+'</div>';
+      + '</div>';
     el.querySelectorAll('[data-toggle]').forEach(b=> b.addEventListener('click', ()=>{ if(typeof Hub!=='undefined'&&Hub.cockpitToggle){ Hub.cockpitToggle(b.dataset.toggle); renderTodayCockpit(); } }));
     el.querySelectorAll('.tc-txt[data-open]').forEach(s=> s.addEventListener('click', ()=>{ if(typeof Hub!=='undefined'&&Hub.cockpitOpenTask) Hub.cockpitOpenTask(s.dataset.open); }));
   }
@@ -3791,6 +3876,7 @@ window.dispatchEvent(new CustomEvent('kompass-boot'));
     const today = todayISO();
     const todaysHealth = state.health.find(h=>h.date===today);
     document.getElementById('statHealthToday').textContent = todaysHealth ? 'Ja ✓' : 'Noch nicht';
+    if(typeof renderDashTop==='function') renderDashTop();
   }
 
   function escapeHtml(str){
@@ -3834,6 +3920,7 @@ window.dispatchEvent(new CustomEvent('kompass-boot'));
     reorderKompass();
     renderWeekStrip();
     renderPhotoDuo();
+    renderDashTop();
     renderTodayCockpit();
     renderCardLaunch();
     renderPhoto();
@@ -4157,7 +4244,8 @@ window.dispatchEvent(new CustomEvent('kompass-boot'));
       if(d && !d._wired){
         d._wired=true;
         d.addEventListener('click', e=>{ if(e.target===d) closeNavDrawer(); });
-        d.querySelectorAll('.nav-item').forEach(b=> b.addEventListener('click', ()=> switchLevel(b.dataset.level)));
+        d.querySelectorAll('.nav-item[data-level]').forEach(b=> b.addEventListener('click', ()=> switchLevel(b.dataset.level)));
+        d.querySelectorAll('.nav-item[data-card]').forEach(b=> b.addEventListener('click', ()=>{ closeNavDrawer(); if(currentLevel!=='kompass') switchLevel('kompass'); if(window.openKompassCard) window.openKompassCard(b.dataset.card); }));
       }
     }
 
