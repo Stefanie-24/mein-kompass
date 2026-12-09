@@ -7,8 +7,8 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.3/chart.umd.min.js"></script>
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Anton&family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Quicksand:wght@400;500;600;700&family=Inter+Tight:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap');
-/* Komplett in normaler, dezenter Schrift (Quicksand) — keine dicke Display-Schrift mehr */
-body, body *{ font-family:'Quicksand', system-ui, sans-serif !important; letter-spacing:0 !important; word-spacing:normal !important; }
+/* Apple-Systemschrift (San Francisco) für die gesamte App */
+body, body *{ font-family:-apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Helvetica Neue", system-ui, sans-serif !important; letter-spacing:0 !important; word-spacing:normal !important; -webkit-font-smoothing:antialiased; }
 .hero h1, .hero #greeting{ font-weight:600 !important; }
 .hero .eyebrow{ font-weight:600 !important; }
 body{ font-size:16px !important; }
@@ -1024,7 +1024,12 @@ footer.foot{
 .up-dash{color:var(--text-faint);}
 .ux-meta{font-size:11px;color:var(--text-dim);}
 .up-day{font-size:11px;font-weight:700;color:var(--rose-deep);text-align:center;margin:0 0 6px;}
-.up-slot{position:relative;background:var(--bg-soft);border:1px solid var(--border);border-radius:9px;padding:7px 7px 7px;margin-bottom:6px;display:flex;flex-direction:column;gap:1px;}
+.up-slot{position:relative;background:var(--bg-soft);border:1px solid var(--border);border-radius:9px;padding:7px 7px 7px;margin-bottom:6px;display:flex;flex-direction:column;gap:1px;cursor:pointer;transition:border-color .12s ease,background .12s ease;}
+.up-slot:hover{border-color:var(--border-strong);}
+.up-slot.is-editing{border-color:var(--rose-deep);background:var(--rose-soft);}
+.ux-main{cursor:pointer;}
+.ux-row.is-editing{border-color:var(--rose-deep);background:var(--rose-soft);}
+.uni-editing{color:var(--rose-deep);font-weight:700;text-transform:none;letter-spacing:0;}
 .up-time{font-size:10.5px;color:var(--text-faint);font-weight:600;}
 .up-subj{font-size:12.5px;font-weight:600;color:var(--text);overflow-wrap:break-word;word-break:normal;hyphens:auto;line-height:1.3;}
 .up-room{font-size:10.5px;color:var(--text-dim);}
@@ -2923,48 +2928,60 @@ window.dispatchEvent(new CustomEvent('kompass-boot'));
   }
 
   // Uni unten auf dem Kompass: einfacher Stundenplan + Prüfungsliste mit Noten.
+  let uniEditPlan=null, uniEditExam=null;
   function renderUniBoard(){
     const el = document.getElementById('uniBoard'); if(!el) return;
     const DAYS = ['Mo','Di','Mi','Do','Fr'];
     const plan = load(KEYS.uniPlan, []);
     const exams = load(KEYS.uniExams, []);
+    const editP = uniEditPlan ? plan.find(p=>p.id===uniEditPlan) : null;
+    const editX = uniEditExam ? exams.find(x=>x.id===uniEditExam) : null;
     const cols = DAYS.map((d,di)=>{
       const items = plan.filter(p=>p.day===di).sort((a,b)=>(a.time||'').localeCompare(b.time||''));
       const rows = items.length
-        ? items.map(p=>'<div class="up-slot"><button class="up-x" data-updel="'+p.id+'" title="Löschen">×</button><span class="up-time">'+(p.time||'')+(p.endTime?'–'+p.endTime:'')+'</span><span class="up-subj">'+escapeHtml(p.subject||'')+'</span>'+(p.room?'<span class="up-room">'+escapeHtml(p.room)+'</span>':'')+'</div>').join('')
+        ? items.map(p=>'<div class="up-slot'+(uniEditPlan===p.id?' is-editing':'')+'" data-upedit="'+p.id+'"><button class="up-x" data-updel="'+p.id+'" title="Löschen">×</button><span class="up-time">'+(p.time||'')+(p.endTime?'–'+p.endTime:'')+'</span><span class="up-subj">'+escapeHtml(p.subject||'')+'</span>'+(p.room?'<span class="up-room">'+escapeHtml(p.room)+'</span>':'')+'</div>').join('')
         : '<div class="up-empty">–</div>';
       return '<div class="up-col"><div class="up-day">'+d+'</div>'+rows+'</div>';
     }).join('');
     const exSorted = exams.slice().sort((a,b)=>(a.date||'9999').localeCompare(b.date||'9999'));
     const exRows = exSorted.length
-      ? exSorted.map(x=>'<div class="ux-row"><div class="ux-main"><span class="ux-subj">'+escapeHtml(x.subject||'')+'</span><span class="ux-meta">'+(x.date?dateFmtShort(x.date):'')+(x.room?' · '+escapeHtml(x.room):'')+'</span></div><input class="ux-grade" data-uxgrade="'+x.id+'" value="'+(x.grade!=null?escapeHtml(String(x.grade)):'')+'" placeholder="Note"><button class="ux-x" data-uxdel="'+x.id+'" title="Löschen">×</button></div>').join('')
+      ? exSorted.map(x=>'<div class="ux-row'+(uniEditExam===x.id?' is-editing':'')+'"><div class="ux-main" data-uxedit="'+x.id+'"><span class="ux-subj">'+escapeHtml(x.subject||'')+'</span><span class="ux-meta">'+(x.date?dateFmtShort(x.date):'')+(x.room?' · '+escapeHtml(x.room):'')+'</span></div><input class="ux-grade" data-uxgrade="'+x.id+'" value="'+(x.grade!=null?escapeHtml(String(x.grade)):'')+'" placeholder="Note"><button class="ux-x" data-uxdel="'+x.id+'" title="Löschen">×</button></div>').join('')
       : '<div class="up-empty" style="padding:8px 2px;">Noch keine Prüfungen eingetragen.</div>';
+    const av=v=>v==null?'':escapeHtml(String(v));
     el.innerHTML =
       '<div class="uni-grid">'
-      + '<section class="card uni-card"><p class="dt-lbl">🎓 Stundenplan</p><div class="up-grid">'+cols+'</div>'
-      +   '<div class="up-add"><select id="upDay">'+DAYS.map((d,i)=>'<option value="'+i+'">'+d+'</option>').join('')+'</select>'
-      +     '<input id="upTime" type="time" title="Beginn"><span class="up-dash">–</span><input id="upEnd" type="time" title="Ende"><input id="upSubj" type="text" placeholder="Fach"><input id="upRoom" type="text" placeholder="Raum"><button type="button" class="btn-small" id="upAdd">＋</button></div>'
+      + '<section class="card uni-card"><p class="dt-lbl">🎓 Stundenplan'+(editP?' · <span class="uni-editing">bearbeiten</span>':'')+'</p><div class="up-grid">'+cols+'</div>'
+      +   '<div class="up-add"><select id="upDay">'+DAYS.map((d,i)=>'<option value="'+i+'"'+(editP&&editP.day===i?' selected':'')+'>'+d+'</option>').join('')+'</select>'
+      +     '<input id="upTime" type="time" title="Beginn" value="'+av(editP&&editP.time)+'"><span class="up-dash">–</span><input id="upEnd" type="time" title="Ende" value="'+av(editP&&editP.endTime)+'"><input id="upSubj" type="text" placeholder="Fach" value="'+av(editP&&editP.subject)+'"><input id="upRoom" type="text" placeholder="Raum" value="'+av(editP&&editP.room)+'"><button type="button" class="btn-small" id="upAdd">'+(editP?'Speichern':'＋')+'</button>'+(editP?'<button type="button" class="btn-text" id="upCancel">Abbrechen</button>':'')+'</div>'
       + '</section>'
-      + '<section class="card uni-card"><p class="dt-lbl">📝 Prüfungen &amp; Noten</p><div class="ux-list">'+exRows+'</div>'
-      +   '<div class="ux-add"><input id="uxSubj" type="text" placeholder="Prüfung / Fach"><input id="uxDate" type="date" title="Datum"><input id="uxRoom" type="text" placeholder="Raum"><button type="button" class="btn-small" id="uxAdd">＋</button></div>'
+      + '<section class="card uni-card"><p class="dt-lbl">📝 Prüfungen &amp; Noten'+(editX?' · <span class="uni-editing">bearbeiten</span>':'')+'</p><div class="ux-list">'+exRows+'</div>'
+      +   '<div class="ux-add"><input id="uxSubj" type="text" placeholder="Prüfung / Fach" value="'+av(editX&&editX.subject)+'"><input id="uxDate" type="date" title="Datum" value="'+av(editX&&editX.date)+'"><input id="uxRoom" type="text" placeholder="Raum" value="'+av(editX&&editX.room)+'"><button type="button" class="btn-small" id="uxAdd">'+(editX?'Speichern':'＋')+'</button>'+(editX?'<button type="button" class="btn-text" id="uxCancel">Abbrechen</button>':'')+'</div>'
       + '</section>'
       + '</div>';
     const upAdd=document.getElementById('upAdd');
     if(upAdd) upAdd.addEventListener('click', ()=>{
       const subj=document.getElementById('upSubj').value.trim(); if(!subj) return;
       const arr=load(KEYS.uniPlan, []);
-      arr.push({id:uid(), day:Number(document.getElementById('upDay').value), time:document.getElementById('upTime').value, endTime:document.getElementById('upEnd').value, subject:subj, room:document.getElementById('upRoom').value.trim()});
+      const data={ day:Number(document.getElementById('upDay').value), time:document.getElementById('upTime').value, endTime:document.getElementById('upEnd').value, subject:subj, room:document.getElementById('upRoom').value.trim() };
+      if(uniEditPlan){ const e=arr.find(p=>p.id===uniEditPlan); if(e) Object.assign(e, data); uniEditPlan=null; }
+      else arr.push(Object.assign({id:uid()}, data));
       save(KEYS.uniPlan, arr); renderUniBoard();
     });
-    el.querySelectorAll('[data-updel]').forEach(b=> b.addEventListener('click', ()=>{ save(KEYS.uniPlan, load(KEYS.uniPlan, []).filter(p=>p.id!==b.dataset.updel)); renderUniBoard(); }));
+    const upCancel=document.getElementById('upCancel'); if(upCancel) upCancel.addEventListener('click', ()=>{ uniEditPlan=null; renderUniBoard(); });
+    el.querySelectorAll('[data-updel]').forEach(b=> b.addEventListener('click', (e)=>{ e.stopPropagation(); if(uniEditPlan===b.dataset.updel) uniEditPlan=null; save(KEYS.uniPlan, load(KEYS.uniPlan, []).filter(p=>p.id!==b.dataset.updel)); renderUniBoard(); }));
+    el.querySelectorAll('[data-upedit]').forEach(s=> s.addEventListener('click', ()=>{ uniEditPlan=s.dataset.upedit; uniEditExam=null; renderUniBoard(); const f=document.getElementById('upSubj'); if(f) f.focus(); }));
     const uxAdd=document.getElementById('uxAdd');
     if(uxAdd) uxAdd.addEventListener('click', ()=>{
       const subj=document.getElementById('uxSubj').value.trim(); if(!subj) return;
       const arr=load(KEYS.uniExams, []);
-      arr.push({id:uid(), subject:subj, date:document.getElementById('uxDate').value, room:document.getElementById('uxRoom').value.trim(), grade:null});
+      const data={ subject:subj, date:document.getElementById('uxDate').value, room:document.getElementById('uxRoom').value.trim() };
+      if(uniEditExam){ const e=arr.find(x=>x.id===uniEditExam); if(e) Object.assign(e, data); uniEditExam=null; }
+      else arr.push(Object.assign({id:uid(), grade:null}, data));
       save(KEYS.uniExams, arr); renderUniBoard();
     });
-    el.querySelectorAll('[data-uxdel]').forEach(b=> b.addEventListener('click', ()=>{ save(KEYS.uniExams, load(KEYS.uniExams, []).filter(x=>x.id!==b.dataset.uxdel)); renderUniBoard(); }));
+    const uxCancel=document.getElementById('uxCancel'); if(uxCancel) uxCancel.addEventListener('click', ()=>{ uniEditExam=null; renderUniBoard(); });
+    el.querySelectorAll('[data-uxdel]').forEach(b=> b.addEventListener('click', (e)=>{ e.stopPropagation(); if(uniEditExam===b.dataset.uxdel) uniEditExam=null; save(KEYS.uniExams, load(KEYS.uniExams, []).filter(x=>x.id!==b.dataset.uxdel)); renderUniBoard(); }));
+    el.querySelectorAll('[data-uxedit]').forEach(s=> s.addEventListener('click', ()=>{ uniEditExam=s.dataset.uxedit; uniEditPlan=null; renderUniBoard(); const f=document.getElementById('uxSubj'); if(f) f.focus(); }));
     el.querySelectorAll('[data-uxgrade]').forEach(inp=> inp.addEventListener('change', ()=>{ const arr=load(KEYS.uniExams, []); const x=arr.find(e=>e.id===inp.dataset.uxgrade); if(x){ x.grade=inp.value.trim()||null; save(KEYS.uniExams, arr); } }));
   }
 
