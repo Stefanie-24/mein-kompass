@@ -974,6 +974,10 @@ footer.foot{
 .tc-count{font-size:12px;font-weight:600;color:var(--text-dim);}
 .tc-add{margin-left:auto;flex:none;width:28px;height:28px;border-radius:50%;border:1px solid var(--rose-deep);background:none;color:var(--rose-deep);font-size:16px;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center;}
 .tc-add:hover{background:var(--rose-soft);}
+.tc-quick{display:flex;gap:8px;margin-top:12px;padding-top:12px;border-top:1px solid var(--border);}
+.tc-quick input{flex:1;min-width:0;border:1px solid var(--border-strong);background:var(--surface);border-radius:10px;padding:9px 12px;font-size:14px;color:var(--text);}
+.tc-quick-btn{flex:none;border:none;background:var(--rose-deep);color:#FFFDF8;border-radius:10px;padding:9px 14px;font-size:13px;font-weight:600;cursor:pointer;}
+.tc-quick-btn:hover{background:var(--accent-deep);}
 .tc-next{margin-top:16px;}
 .tc-next .tc-lbl{margin:0 0 6px;}
 .tc-evt-empty{font-size:14px;color:var(--text-dim);line-height:1.5;}
@@ -1040,6 +1044,12 @@ footer.foot{
 .up-add select,.up-add input,.ux-add input{border:1px solid var(--border-strong);background:var(--surface);border-radius:8px;padding:7px 9px;font-size:13px;color:var(--text);font-family:'Quicksand',sans-serif;min-width:0;}
 .up-add #upSubj{flex:1;min-width:90px;} .up-add #upRoom{width:80px;}
 .ux-add #uxSubj{flex:1;min-width:110px;}
+@media(max-width:700px){
+  .up-add, .ux-add{flex-direction:column;align-items:stretch;gap:8px;}
+  .up-add select, .up-add input, .ux-add input{width:100%;flex:none;min-width:0;}
+  .up-dash{display:none;}
+  .up-add .btn-small, .ux-add .btn-small{width:100%;}
+}
 .ux-list{display:flex;flex-direction:column;gap:7px;margin:0 0 12px;}
 .ux-row{display:flex;align-items:center;gap:8px;background:var(--bg-soft);border:1px solid var(--border);border-radius:9px;padding:8px 10px;}
 .ux-main{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px;}
@@ -1366,9 +1376,11 @@ input[type=file]{font-family:'Quicksand',sans-serif;font-size:13px;color:var(--t
 .w-status-offen{background:var(--clay-soft);color:var(--clay-deep);}
 .w-status-erledigt{background:var(--sage-soft);color:var(--sage-deep);}
 .w-status-abgerechnet{background:var(--sky-soft);color:var(--sky-deep);}
-.w-paid{border:1px solid var(--border-strong);background:var(--surface);color:var(--text-dim);border-radius:999px;padding:4px 11px;font-size:11.5px;font-weight:600;cursor:pointer;font-family:'Quicksand',sans-serif;}
+.w-paid{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--border-strong);background:var(--surface);color:var(--text-dim);border-radius:999px;padding:5px 12px;font-size:12px;font-weight:600;cursor:pointer;}
 .w-paid:hover{background:var(--surface-hover);}
+.w-paid-box{display:inline-flex;align-items:center;justify-content:center;width:16px;height:16px;border:1.5px solid var(--border-strong);border-radius:5px;font-size:11px;line-height:1;color:var(--sage-deep);}
 .w-paid.on{background:var(--sage-soft);color:var(--sage-deep);border-color:var(--sage-deep);}
+.w-paid.on .w-paid-box{border-color:var(--sage-deep);background:var(--sage-soft);}
 .qa-2col{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
 @media(max-width:440px){.qa-2col{grid-template-columns:1fr;}}
 
@@ -2945,7 +2957,7 @@ window.dispatchEvent(new CustomEvent('kompass-boot'));
     }).join('');
     const exSorted = exams.slice().sort((a,b)=>(a.date||'9999').localeCompare(b.date||'9999'));
     const exRows = exSorted.length
-      ? exSorted.map(x=>'<div class="ux-row'+(uniEditExam===x.id?' is-editing':'')+'"><div class="ux-main" data-uxedit="'+x.id+'"><span class="ux-subj">'+escapeHtml(x.subject||'')+'</span><span class="ux-meta">'+(x.date?dateFmtShort(x.date):'')+(x.room?' · '+escapeHtml(x.room):'')+'</span></div><input class="ux-grade" data-uxgrade="'+x.id+'" value="'+(x.grade!=null?escapeHtml(String(x.grade)):'')+'" placeholder="Note"><button class="ux-x" data-uxdel="'+x.id+'" title="Löschen">×</button></div>').join('')
+      ? exSorted.map(x=>'<div class="ux-row'+(uniEditExam===x.id?' is-editing':'')+'"><div class="ux-main" data-uxedit="'+x.id+'"><span class="ux-subj">'+escapeHtml(x.subject||'')+'</span><span class="ux-meta">'+[x.date?dateFmtShort(x.date):'', x.time||'', x.room?escapeHtml(x.room):''].filter(Boolean).join(' · ')+'</span></div><input class="ux-grade" data-uxgrade="'+x.id+'" value="'+(x.grade!=null?escapeHtml(String(x.grade)):'')+'" placeholder="Note"><button class="ux-x" data-uxdel="'+x.id+'" title="Löschen">×</button></div>').join('')
       : '<div class="up-empty" style="padding:8px 2px;">Noch keine Prüfungen eingetragen.</div>';
     const av=v=>v==null?'':escapeHtml(String(v));
     el.innerHTML =
@@ -2955,7 +2967,7 @@ window.dispatchEvent(new CustomEvent('kompass-boot'));
       +     '<input id="upTime" type="time" title="Beginn" value="'+av(editP&&editP.time)+'"><span class="up-dash">–</span><input id="upEnd" type="time" title="Ende" value="'+av(editP&&editP.endTime)+'"><input id="upSubj" type="text" placeholder="Fach" value="'+av(editP&&editP.subject)+'"><input id="upRoom" type="text" placeholder="Raum" value="'+av(editP&&editP.room)+'"><button type="button" class="btn-small" id="upAdd">'+(editP?'Speichern':'＋')+'</button>'+(editP?'<button type="button" class="btn-text" id="upCancel">Abbrechen</button>':'')+'</div>'
       + '</section>'
       + '<section class="card uni-card"><p class="dt-lbl">📝 Prüfungen &amp; Noten'+(editX?' · <span class="uni-editing">bearbeiten</span>':'')+'</p><div class="ux-list">'+exRows+'</div>'
-      +   '<div class="ux-add"><input id="uxSubj" type="text" placeholder="Prüfung / Fach" value="'+av(editX&&editX.subject)+'"><input id="uxDate" type="date" title="Datum" value="'+av(editX&&editX.date)+'"><input id="uxRoom" type="text" placeholder="Raum" value="'+av(editX&&editX.room)+'"><button type="button" class="btn-small" id="uxAdd">'+(editX?'Speichern':'＋')+'</button>'+(editX?'<button type="button" class="btn-text" id="uxCancel">Abbrechen</button>':'')+'</div>'
+      +   '<div class="ux-add"><input id="uxSubj" type="text" placeholder="Prüfung / Fach" value="'+av(editX&&editX.subject)+'"><input id="uxDate" type="date" title="Datum" value="'+av(editX&&editX.date)+'"><input id="uxTime" type="time" title="Uhrzeit" value="'+av(editX&&editX.time)+'"><input id="uxRoom" type="text" placeholder="Raum" value="'+av(editX&&editX.room)+'"><button type="button" class="btn-small" id="uxAdd">'+(editX?'Speichern':'＋')+'</button>'+(editX?'<button type="button" class="btn-text" id="uxCancel">Abbrechen</button>':'')+'</div>'
       + '</section>'
       + '</div>';
     const upAdd=document.getElementById('upAdd');
@@ -2974,7 +2986,7 @@ window.dispatchEvent(new CustomEvent('kompass-boot'));
     if(uxAdd) uxAdd.addEventListener('click', ()=>{
       const subj=document.getElementById('uxSubj').value.trim(); if(!subj) return;
       const arr=load(KEYS.uniExams, []);
-      const data={ subject:subj, date:document.getElementById('uxDate').value, room:document.getElementById('uxRoom').value.trim() };
+      const data={ subject:subj, date:document.getElementById('uxDate').value, time:document.getElementById('uxTime').value, room:document.getElementById('uxRoom').value.trim() };
       if(uniEditExam){ const e=arr.find(x=>x.id===uniEditExam); if(e) Object.assign(e, data); uniEditExam=null; }
       else arr.push(Object.assign({id:uid(), grade:null}, data));
       save(KEYS.uniExams, arr); renderUniBoard();
@@ -3007,13 +3019,15 @@ window.dispatchEvent(new CustomEvent('kompass-boot'));
       + tcRing(h.mood?100:0, moodTxt, h.mood?'':'—','Stimmung');
     el.innerHTML =
       '<div class="tc-grid">'
-      + '<div class="tc-card"><div class="tc-head"><p class="tc-lbl">📌 Heute</p><span class="tc-count">'+countTxt+'</span><button type="button" class="tc-add" id="tcAdd" title="Aufgabe hinzufügen">＋</button></div><div id="tcTasks">'+taskHtml+'</div></div>'
+      + '<div class="tc-card"><div class="tc-head"><p class="tc-lbl">📌 Heute</p><span class="tc-count">'+countTxt+'</span><button type="button" class="tc-add" id="tcAdd" title="Mit allen Details hinzufügen">＋</button></div><div id="tcTasks">'+taskHtml+'</div><form class="tc-quick" id="tcQuickForm"><input id="tcQuickInput" type="text" placeholder="Schnell eintragen …" autocomplete="off"><button type="submit" class="tc-quick-btn">Hinzufügen</button></form></div>'
       + '<div class="tc-card"><p class="tc-lbl">🌿 Wellness</p><div class="tc-rings">'+wellness+'</div>'
       +   '<p class="tc-hint">Tippe unten in „Gesundheit", um Wasser, Schlaf &amp; Stimmung zu tracken.</p></div>'
       + '</div>';
     el.querySelectorAll('[data-toggle]').forEach(b=> b.addEventListener('click', ()=>{ if(typeof Hub!=='undefined'&&Hub.cockpitToggle){ Hub.cockpitToggle(b.dataset.toggle); renderTodayCockpit(); } }));
     el.querySelectorAll('.tc-txt[data-open]').forEach(s=> s.addEventListener('click', ()=>{ if(typeof Hub!=='undefined'&&Hub.cockpitOpenTask) Hub.cockpitOpenTask(s.dataset.open); }));
     const tcAddBtn=document.getElementById('tcAdd'); if(tcAddBtn) tcAddBtn.addEventListener('click', ()=>{ if(typeof Hub!=='undefined'&&Hub.cockpitAddTask) Hub.cockpitAddTask(); });
+    const tcQuickForm=document.getElementById('tcQuickForm');
+    if(tcQuickForm) tcQuickForm.addEventListener('submit', (e)=>{ e.preventDefault(); const inp=document.getElementById('tcQuickInput'); const v=inp?inp.value.trim():''; if(!v) return; if(typeof Hub!=='undefined'&&Hub.cockpitQuickAdd){ Hub.cockpitQuickAdd(v); } });
   }
   // Dashboard-Refresh-Hook (von den Task-Funktionen aufgerufen)
   window.__refreshDash = function(){ try{ renderTodayCockpit(); }catch(e){} };
@@ -5278,7 +5292,7 @@ window.dispatchEvent(new CustomEvent('kompass-boot'));
             </div>
             <div class="hli-foot" style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
               <span>${statusPill(w.status)}${w.mark?`<span class="tag">${escapeHtml(w.mark)}</span>`:''}</span>
-              <button type="button" class="w-paid${w.status==='abgerechnet'?' on':''}" data-wpaid="${w.id}" title="Als bezahlt markieren">${w.status==='abgerechnet'?'✓ bezahlt':'bezahlt?'}</button>
+              <button type="button" class="w-paid${w.status==='abgerechnet'?' on':''}" data-wpaid="${w.id}" title="Als bezahlt markieren"><span class="w-paid-box">${w.status==='abgerechnet'?'✓':''}</span> bezahlt</button>
             </div>
           </div>`;
       }
@@ -5711,7 +5725,8 @@ window.dispatchEvent(new CustomEvent('kompass-boot'));
         });
       }
 
-      return { open, openForm, openDetail, refresh };
+      function quickAdd(title){ title=(title||'').trim(); if(!title) return null; return addItem({ title, status:'offen', priority:'mittel', dueDate: today() }); }
+      return { open, openForm, openDetail, refresh, quickAdd };
     })();
 
     /* ==========================================================
@@ -6223,7 +6238,7 @@ window.dispatchEvent(new CustomEvent('kompass-boot'));
     }
     function cockpitOpenTask(id){ Tasks.openDetail(id); }
 
-    return { init, switchLevel, renderHome, cockpitTodayTasks, cockpitToggle, cockpitOpenTask, cockpitAddTask: ()=>Tasks.openForm(null, null, {dueDate: todayISO()}) };
+    return { init, switchLevel, renderHome, cockpitTodayTasks, cockpitToggle, cockpitOpenTask, cockpitAddTask: ()=>Tasks.openForm(null, null, {dueDate: todayISO()}), cockpitQuickAdd:(t)=>Tasks.quickAdd(t) };
   })();
 
 })();
