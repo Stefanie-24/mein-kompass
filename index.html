@@ -4,11 +4,13 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Kompass — Deine Zentrale</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/tabler-icons/2.47.0/iconfont/tabler-icons.min.css">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.3/chart.umd.min.js"></script>
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Anton&family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Quicksand:wght@400;500;600;700&family=Inter+Tight:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap');
 /* Apple-Systemschrift (San Francisco) für die gesamte App */
 body, body *{ font-family:-apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Helvetica Neue", system-ui, sans-serif !important; letter-spacing:0 !important; word-spacing:normal !important; -webkit-font-smoothing:antialiased; }
+.ti, .ti::before{ font-family:"tabler-icons" !important; }
 .hero h1, .hero #greeting{ font-weight:600 !important; }
 .hero .eyebrow{ font-weight:600 !important; }
 body{ font-size:16px !important; }
@@ -17,16 +19,26 @@ p, li, .hub-list-item, td, th, label, input, textarea, select, button{ font-size
 .clt-lb{ font-size:15px !important; }
 
 /* Knowledge Hub + Journal (#viewHub): Größen */
-#viewHub .area-card h3{ font-size:15px !important; font-weight:700 !important; }
-#viewHub .area-count{ font-size:13px !important; font-weight:500 !important; }
+#viewHub .area-card h3{ font-size:14px !important; font-weight:500 !important; flex:1; margin:0 !important; text-align:left !important; }
+#viewHub .area-count{ font-size:12px !important; font-weight:400 !important; color:var(--text-dim) !important; margin:0 !important; position:static !important; }
 #viewHub .hub-list-item, #viewHub p, #viewHub li, #viewHub .link-card-url{ font-size:15px !important; font-weight:500 !important; }
 #viewHub .hub-intro h2{ font-size:26px !important; font-weight:700 !important; }
 #viewHub .hub-group-title{ font-size:15px !important; font-weight:700 !important; color:var(--rose-deep) !important; letter-spacing:.02em !important; margin:20px 2px 10px !important; }
 #viewHub .hub-group-title:first-of-type{ margin-top:6px !important; }
 
 /* Hub-Kacheln: kleiner & rote Umrandung (Bordeaux), einheitlich */
-#viewHub .area-card{ border:1.5px solid var(--rose-deep) !important; border-radius:10px !important; padding:13px 10px !important; min-height:0 !important; box-shadow:none !important; gap:3px !important; }
-#viewHub .hub-areas{ gap:10px !important; }
+/* Knowledge Hub als ruhige Listen-Zeilen (Variante B) */
+#viewHub .hub-areas{ display:flex !important; flex-direction:column !important; gap:0 !important; grid-template-columns:none !important; background:var(--surface); border:0.5px solid var(--border); border-radius:14px; overflow:hidden; margin:0 0 16px !important; box-shadow:0 1px 3px rgba(31,58,95,0.04); }
+#viewHub .area-card{ display:flex !important; flex-direction:row !important; align-items:center !important; gap:12px !important; padding:13px 15px !important; border:none !important; border-bottom:0.5px solid var(--border) !important; border-radius:0 !important; min-height:0 !important; box-shadow:none !important; background:none !important; text-align:left !important; }
+#viewHub .hub-areas .area-card:last-child{ border-bottom:none !important; }
+#viewHub .area-card:hover{ background:var(--surface-hover) !important; transform:none !important; box-shadow:none !important; }
+#viewHub .area-card .area-ic{ font-size:19px; color:var(--text); flex:none; width:22px; text-align:center; }
+#viewHub .area-card::after{ content:"\203A"; color:var(--text-faint); font-size:18px; flex:none; margin-left:2px; }
+#viewHub .area-linkcard::after{ content:none; }
+#viewHub .area-linkcard{ position:relative; }
+#viewHub .area-linkcard .lern-edit{ position:static !important; flex:none; border:none; background:none; color:var(--text-faint); font-size:14px; cursor:pointer; padding:0 2px; }
+#viewHub .area-linkcard .lern-edit:hover{ color:var(--rose-deep); }
+#viewHub .hub-group-title{ margin:0 0 8px 2px !important; }
 
 /* Obere horizontale Navigation entfällt — ersetzt durch ☰-Menü */
 .level-nav{ display:none !important; }
@@ -5053,12 +5065,13 @@ window.dispatchEvent(new CustomEvent('kompass-boot'));
     }
     function linkCardHtml(area){
       const cfg = LINK_CARDS[area]; const has = !!linkUrl(area);
-      return `<div class="area-card area-linkcard" data-area="${area}" role="button" tabindex="0" style="border-top:3px solid ${cfg.border};">
-        <button type="button" class="lern-edit" data-linkedit="${area}" title="Adresse ändern" aria-label="${escapeHtml(cfg.title)}-Adresse ändern">✎</button>
-        <span class="area-emoji">${cfg.emoji}</span>
+      const ICONS={lernen:'ti-school',food:'ti-salad',schreiben:'ti-pencil'};
+      return `<div class="area-card area-linkcard" data-area="${area}" role="button" tabindex="0">
+        <i class="ti ${ICONS[area]||'ti-link'} area-ic" aria-hidden="true"></i>
         <h3>${escapeHtml(cfg.title)}</h3>
         <p class="area-desc">${escapeHtml(cfg.desc)}</p>
         <span class="area-count">${has?escapeHtml(linkLabel(area)):'Adresse eintragen →'}</span>
+        <button type="button" class="lern-edit" data-linkedit="${area}" title="Adresse ändern" aria-label="${escapeHtml(cfg.title)}-Adresse ändern">✎</button>
       </div>`;
     }
 
@@ -5094,19 +5107,19 @@ window.dispatchEvent(new CustomEvent('kompass-boot'));
         <h3 class="hub-group-title">🧠 Denken &amp; Planen</h3>
         <div class="hub-areas">
           <button type="button" class="area-card area-aufgaben" data-area="aufgaben">
-            <span class="area-emoji">✅</span>
+            <i class="ti ti-checklist area-ic" aria-hidden="true"></i>
             <h3>Aufgaben</h3>
             <p class="area-desc">Was du konkret zu tun hast — heute, diese Woche, nach Projekt.</p>
             <span class="area-count" id="areaTaskCount"></span>
           </button>
           <button type="button" class="area-card area-ziele" data-area="ziele">
-            <span class="area-emoji">🎯</span>
+            <i class="ti ti-target area-ic" aria-hidden="true"></i>
             <h3>Ziele &amp; Projekte</h3>
             <p class="area-desc">Was du erreichen und umsetzen möchtest.</p>
             <span class="area-count">${c.goal} Ziele · ${c.project} Projekte</span>
           </button>
           <button type="button" class="area-card area-ideen" data-area="ideen">
-            <span class="area-emoji">💡</span>
+            <i class="ti ti-bulb area-ic" aria-hidden="true"></i>
             <h3>Ideen</h3>
             <p class="area-desc">Was dir einfällt und vielleicht später relevant wird.</p>
             <span class="area-count">${c.idea} ${c.idea===1?'Idee':'Ideen'}</span>
@@ -5116,7 +5129,7 @@ window.dispatchEvent(new CustomEvent('kompass-boot'));
         <h3 class="hub-group-title">📚 Wissen &amp; Lernen</h3>
         <div class="hub-areas">
           <button type="button" class="area-card area-wissen" data-area="wissen">
-            <span class="area-emoji">📚</span>
+            <i class="ti ti-book-2 area-ic" aria-hidden="true"></i>
             <h3>Wissen</h3>
             <p class="area-desc">Was du weißt und behalten möchtest.</p>
             <span class="area-count">${c.knowledge} ${c.knowledge===1?'Eintrag':'Einträge'}</span>
@@ -5128,14 +5141,14 @@ window.dispatchEvent(new CustomEvent('kompass-boot'));
         <h3 class="hub-group-title">🌱 Persönlich</h3>
         <div class="hub-areas">
           <button type="button" class="area-card area-ich" data-area="ich">
-            <span class="area-emoji">🌱</span>
+            <i class="ti ti-user-heart area-ic" aria-hidden="true"></i>
             <h3>Ich</h3>
             <p class="area-desc">Was du über dich und deine Entwicklung gelernt hast.</p>
             <span class="area-count">${c.insight} ${c.insight===1?'Erkenntnis':'Erkenntnisse'}</span>
           </button>
           ${linkCardHtml('food')}
           <button type="button" class="area-card area-arbeit" data-area="arbeit">
-            <span class="area-emoji">🕒</span>
+            <i class="ti ti-clock-hour-4 area-ic" aria-hidden="true"></i>
             <h3>Arbeitszeiten</h3>
             <p class="area-desc">Erfasse deine Arbeitsstunden — Zeit &amp; Verdienst automatisch berechnet.</p>
             <span class="area-count" id="areaWorkCount"></span>
