@@ -1071,6 +1071,40 @@ footer.foot{
 .ux-x{border:none;background:none;color:var(--text-faint);font-size:16px;line-height:1;cursor:pointer;padding:0 2px;flex:none;}
 .ux-x:hover{color:var(--rose-deep);}
 
+/* ===== Hauptziele mit Fortschrittsring ===== */
+.goals-board{margin:0 0 20px;}
+.gb-card{padding:18px 20px;margin-bottom:14px;}
+.gb-top{display:flex;align-items:center;gap:14px;margin-bottom:10px;}
+.gb-ring-wrap{position:relative;width:52px;height:52px;flex:none;}
+.gb-ring{width:52px;height:52px;display:block;}
+.gb-rbg{fill:none;stroke:rgba(31,58,95,.12);stroke-width:4;}
+.gb-rfg{fill:none;stroke:var(--rose-deep);stroke-width:4;stroke-linecap:round;transform:rotate(-90deg);transform-origin:50% 50%;transition:stroke-dashoffset .7s cubic-bezier(.4,0,.2,1);}
+.gb-pct{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:600;color:var(--rose-deep);}
+.gb-meta{flex:1;min-width:0;}
+.gb-meta h3{margin:0 0 3px;font-size:15.5px;font-weight:600;}
+.gb-mile{font-size:11.5px;color:var(--text-dim);margin:0;}
+.gb-step{display:flex;align-items:center;gap:11px;padding:8px 0;border-top:1px solid rgba(31,58,95,.08);cursor:pointer;}
+.gb-box{width:19px;height:19px;border-radius:50%;border:1.6px solid var(--text-faint);flex:none;display:flex;align-items:center;justify-content:center;color:#FCF8F0;font-size:12px;}
+.gb-box i{opacity:0;}
+.gb-step.done .gb-box{background:var(--rose-deep);border-color:var(--rose-deep);}
+.gb-step.done .gb-box i{opacity:1;}
+.gb-step.done .gb-t{color:var(--text-faint);text-decoration:line-through;}
+.gb-t{flex:1;font-size:13.5px;}
+.gb-min{font-size:11px;color:var(--text-faint);white-space:nowrap;}
+.gb-x{border:none;background:none;color:var(--text-faint);font-size:15px;cursor:pointer;padding:0 2px;flex:none;line-height:1;}
+.gb-x:hover{color:var(--rose-deep);}
+.gb-empty{font-size:12.5px;color:var(--text-faint);margin:6px 0;}
+.gb-add{display:flex;gap:8px;margin-top:12px;padding-top:12px;border-top:1px solid rgba(31,58,95,.08);}
+.gb-add-t{flex:1;border:1px solid var(--border-strong);background:var(--surface);border-radius:10px;padding:8px 11px;font-size:13px;color:var(--text);font-family:inherit;}
+.gb-add-m{width:62px;border:1px solid var(--border-strong);background:var(--surface);border-radius:10px;padding:8px 8px;font-size:13px;color:var(--text);font-family:inherit;}
+.gb-add button{border:none;background:var(--rose-deep);color:#FCF8F0;border-radius:10px;padding:8px 14px;font-size:14px;cursor:pointer;}
+
+/* Lebendiges Navy-Leuchten der Karten beim Drüberfahren */
+.card, .tc-card{transition:border-color .2s ease, box-shadow .2s ease;}
+.card:hover, .tc-card:hover{border-color:rgba(31,58,95,.40) !important;box-shadow:0 2px 18px rgba(31,58,95,.12) !important;}
+.hero #greeting .car{display:inline-block;width:2px;height:.75em;background:var(--rose-deep);margin-left:2px;vertical-align:-1px;animation:gblink 1s steps(1) infinite;}
+@keyframes gblink{50%{opacity:0;}}
+
 /* ---- Kachel-Leiste + eingeklappte Detail-Karten ---- */
 .card-launch{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin:0 0 8px;}
 @media(max-width:820px){.card-launch{grid-template-columns:repeat(3,1fr);}}
@@ -1684,6 +1718,8 @@ window.dispatchEvent(new CustomEvent('kompass-boot'));
   <section class="dash-top" id="dashTop"></section>
 
   <section class="today-cockpit" id="todayCockpit"></section>
+
+  <section class="goals-board" id="goalsBoard"></section>
 
   <details class="settings" id="settingsPanel">
     <summary>Einstellungen &amp; Verbindungen (Google Sheet &amp; Kalender) — tippen zum Schließen</summary>
@@ -2745,7 +2781,11 @@ window.dispatchEvent(new CustomEvent('kompass-boot'));
   function renderHero(){
     const h = new Date().getHours();
     const greet = h < 11 ? 'Guten Morgen' : h < 18 ? 'Guten Tag' : 'Guten Abend';
-    document.getElementById('greeting').textContent = greet;
+    const gEl = document.getElementById('greeting');
+    if(gEl){
+      if(!renderHero._typed){ renderHero._typed=true; (function type(i){ if(i<=greet.length){ gEl.innerHTML=escapeHtml(greet.slice(0,i))+'<span class="car"></span>'; setTimeout(function(){type(i+1);},55); } else { gEl.textContent=greet; } })(1); }
+      else gEl.textContent = greet;
+    }
     document.getElementById('todayDate').textContent =
       new Date().toLocaleDateString('de-DE', {weekday:'long', day:'2-digit', month:'long', year:'numeric'});
   }
@@ -2947,9 +2987,46 @@ window.dispatchEvent(new CustomEvent('kompass-boot'));
       + '</div>';
     const bkOpen = document.getElementById('bkOpen');
     if(bkOpen) bkOpen.addEventListener('click', ()=>{ if(window.openKompassCard) window.openKompassCard('card-finance'); });
+    if(!renderDashTop._counted){ renderDashTop._counted=true; const be=el.querySelector('.bk-balance'); if(be){ const start=performance.now(); (function f(t){ const p=Math.min((t-start)/1000,1); const v=bal*(0.5-Math.cos(p*Math.PI)/2); be.textContent=eur.format(v); if(p<1) requestAnimationFrame(f); })(start); } }
     const bkSetup = document.getElementById('bkSetup');
     if(bkSetup) bkSetup.addEventListener('click', ()=>{ const b=document.getElementById('settingsBtn'); if(b) b.click(); });
   }
+
+  // Hauptziele auf dem Kompass: Fortschrittsring + in kleine Schritte zerlegt.
+  const GB_C = 2*Math.PI*23;
+  function renderGoalsBoard(){
+    const el = document.getElementById('goalsBoard'); if(!el) return;
+    const goals = load(KEYS.hubGoals, []);
+    if(!goals.length){ el.innerHTML=''; return; }
+    const cards = goals.map(g=>{
+      const steps = Array.isArray(g.steps) ? g.steps : [];
+      const done = steps.filter(s=>s.done).length;
+      const pct = steps.length ? Math.round(done/steps.length*100) : (typeof g.progress==='number'?g.progress:0);
+      const stepRows = steps.map(s=>'<div class="gb-step'+(s.done?' done':'')+'" data-gstep="'+g.id+'|'+s.id+'"><span class="gb-box"><i class="ti ti-check"></i></span><span class="gb-t">'+escapeHtml(s.title||'')+'</span>'+(s.min?'<span class="gb-min">'+escapeHtml(String(s.min))+' min</span>':'')+'<button type="button" class="gb-x" data-gstepdel="'+g.id+'|'+s.id+'" title="Löschen">×</button></div>').join('');
+      const next = g.nextStep ? '<p class="gb-mile">Nächster Schritt: '+escapeHtml(g.nextStep)+'</p>' : '';
+      return '<section class="card gb-card">'
+        + '<div class="gb-top"><div class="gb-ring-wrap"><svg class="gb-ring" viewBox="0 0 52 52"><circle class="gb-rbg" cx="26" cy="26" r="23"></circle><circle class="gb-rfg" cx="26" cy="26" r="23" data-gring data-goff="'+(GB_C*(1-pct/100))+'" style="stroke-dasharray:'+GB_C+';stroke-dashoffset:'+GB_C+';"></circle></svg><span class="gb-pct" data-gpct>'+pct+'%</span></div>'
+        + '<div class="gb-meta"><h3>'+escapeHtml(g.title||'Ziel')+'</h3>'+next+'</div></div>'
+        + '<div class="gb-steps">'+(stepRows||'<p class="gb-empty">Noch keine Schritte — zerleg dein Ziel in kleine 5-Minuten-Schritte.</p>')+'</div>'
+        + '<form class="gb-add" data-gadd="'+g.id+'"><input class="gb-add-t" type="text" placeholder="Schritt hinzufügen …" autocomplete="off"><input class="gb-add-m" type="text" inputmode="numeric" placeholder="Min"><button type="submit">＋</button></form>'
+        + '</section>';
+    }).join('');
+    el.innerHTML = '<h2 class="k-section-title">Hauptziele</h2>'+cards;
+    requestAnimationFrame(function(){ el.querySelectorAll('[data-gring]').forEach(function(c){ c.style.strokeDashoffset=c.dataset.goff; }); });
+    el.querySelectorAll('[data-gstep]').forEach(r=> r.addEventListener('click', e=>{ if(e.target.closest('[data-gstepdel]')) return; const p=r.dataset.gstep.split('|'); toggleGoalStep(p[0],p[1]); }));
+    el.querySelectorAll('[data-gstepdel]').forEach(b=> b.addEventListener('click', e=>{ e.stopPropagation(); const p=b.dataset.gstepdel.split('|'); delGoalStep(p[0],p[1]); }));
+    el.querySelectorAll('[data-gadd]').forEach(f=> f.addEventListener('submit', e=>{ e.preventDefault(); const t=f.querySelector('.gb-add-t').value.trim(); if(!t) return; addGoalStep(f.dataset.gadd, t, f.querySelector('.gb-add-m').value.trim()); }));
+  }
+  function toggleGoalStep(gid,sid){
+    const arr=load(KEYS.hubGoals,[]); const g=arr.find(x=>x.id===gid); if(!g||!Array.isArray(g.steps)) return;
+    const s=g.steps.find(x=>x.id===sid); if(!s) return; s.done=!s.done; save(KEYS.hubGoals,arr);
+    const done=g.steps.filter(x=>x.done).length; const pct=g.steps.length?Math.round(done/g.steps.length*100):0;
+    const row=document.querySelector('[data-gstep="'+gid+'|'+sid+'"]'); if(row) row.classList.toggle('done', !!s.done);
+    const card=row?row.closest('.gb-card'):null;
+    if(card){ const ring=card.querySelector('[data-gring]'); if(ring) ring.style.strokeDashoffset=GB_C*(1-pct/100); const pe=card.querySelector('[data-gpct]'); if(pe) pe.textContent=pct+'%'; }
+  }
+  function addGoalStep(gid,title,min){ const arr=load(KEYS.hubGoals,[]); const g=arr.find(x=>x.id===gid); if(!g) return; if(!Array.isArray(g.steps)) g.steps=[]; g.steps.push({id:uid(),title:title,min:(min||''),done:false}); save(KEYS.hubGoals,arr); renderGoalsBoard(); }
+  function delGoalStep(gid,sid){ const arr=load(KEYS.hubGoals,[]); const g=arr.find(x=>x.id===gid); if(!g||!Array.isArray(g.steps)) return; g.steps=g.steps.filter(x=>x.id!==sid); save(KEYS.hubGoals,arr); renderGoalsBoard(); }
 
   // Uni unten auf dem Kompass: einfacher Stundenplan + Prüfungsliste mit Noten.
   let uniEditPlan=null, uniEditExam=null;
@@ -4133,6 +4210,7 @@ window.dispatchEvent(new CustomEvent('kompass-boot'));
     renderPhotoDuo();
     renderDashTop();
     renderTodayCockpit();
+    renderGoalsBoard();
     renderUniBoard();
     renderCardLaunch();
     renderPhoto();
