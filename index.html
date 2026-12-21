@@ -1042,8 +1042,11 @@ footer.foot{
 .up-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:0 0 14px;}
 .up-col{min-width:0;}
 @media(max-width:700px){
-  .up-grid{display:flex;overflow-x:auto;-webkit-overflow-scrolling:touch;gap:10px;padding-bottom:8px;}
-  .up-col{flex:0 0 132px;}
+  .up-grid{display:flex;flex-direction:column;gap:0;}
+  .up-col{flex:none;width:100%;border-top:1px solid rgba(31,58,95,.08);margin-top:4px;padding-top:10px;}
+  .up-col:first-child{border-top:none;margin-top:0;padding-top:0;}
+  .up-day{text-align:left;font-size:12px;margin-bottom:8px;}
+  .up-slot{margin-bottom:8px;padding-right:26px;}
 }
 .up-dash{color:var(--text-faint);}
 .ux-meta{font-size:11px;color:var(--text-dim);}
@@ -1060,18 +1063,12 @@ footer.foot{
 .up-x{position:absolute;top:2px;right:3px;border:none;background:none;color:var(--text-faint);font-size:14px;line-height:1;cursor:pointer;padding:0 2px;}
 .up-x:hover{color:var(--rose-deep);}
 .up-empty{font-size:12px;color:var(--text-faint);text-align:center;padding:6px 0;}
-.up-add,.ux-add{display:flex;gap:10px 12px;flex-wrap:wrap;align-items:flex-end;border-top:1px solid var(--border);padding-top:16px;}
-.uf{display:flex;flex-direction:column;gap:5px;min-width:0;}
+.up-add,.ux-add{display:flex;flex-direction:column;gap:12px;align-items:stretch;border-top:1px solid var(--border);padding-top:16px;}
+.uf,.uf-grow{display:flex;flex-direction:column;gap:5px;width:100%;}
 .uf label{font-size:10px;letter-spacing:.05em;text-transform:uppercase;color:var(--text-faint);font-weight:600;padding-left:2px;}
-.uf-grow{flex:1;min-width:130px;}
-.up-add select,.up-add input,.ux-add input{border:1px solid var(--border-strong);background:var(--surface);border-radius:9px;padding:9px 10px;font-size:13.5px;color:var(--text);font-family:inherit;width:100%;min-width:0;}
-.uf .uf-btn, .up-add .uf-btn, .ux-add .uf-btn{align-self:flex-end;}
-.up-add .uf-btn, .ux-add .uf-btn{height:38px;}
-@media(max-width:700px){
-  .up-add, .ux-add{flex-direction:column;align-items:stretch;gap:12px;}
-  .uf, .uf-grow{width:100%;flex:none;}
-  .up-add .uf-btn, .ux-add .uf-btn, .up-add .btn-text, .ux-add .btn-text{width:100%;}
-}
+.up-add select,.up-add input,.ux-add input{box-sizing:border-box;width:100%;display:block;border:1px solid var(--border-strong);background:var(--surface);border-radius:9px;padding:10px 12px;font-size:14px;color:var(--text);font-family:inherit;}
+.up-add .uf-btn,.ux-add .uf-btn{width:100%;height:42px;margin-top:2px;}
+.up-add .btn-text,.ux-add .btn-text{width:100%;text-align:center;}
 .ux-list{display:flex;flex-direction:column;gap:7px;margin:0 0 12px;}
 .ux-row{display:flex;align-items:center;gap:8px;background:var(--bg-soft);border:1px solid var(--border);border-radius:9px;padding:8px 10px;}
 .ux-main{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px;}
@@ -3031,14 +3028,15 @@ window.dispatchEvent(new CustomEvent('kompass-boot'));
   }
   function toggleGoalStep(gid,sid){
     const arr=load(KEYS.hubGoals,[]); const g=arr.find(x=>x.id===gid); if(!g||!Array.isArray(g.steps)) return;
-    const s=g.steps.find(x=>x.id===sid); if(!s) return; s.done=!s.done; save(KEYS.hubGoals,arr);
+    const s=g.steps.find(x=>x.id===sid); if(!s) return; s.done=!s.done;
     const done=g.steps.filter(x=>x.done).length; const pct=g.steps.length?Math.round(done/g.steps.length*100):0;
+    g.progress=pct; save(KEYS.hubGoals,arr);
     const row=document.querySelector('[data-gstep="'+gid+'|'+sid+'"]'); if(row) row.classList.toggle('done', !!s.done);
     const card=row?row.closest('.gb-card'):null;
     if(card){ const ring=card.querySelector('[data-gring]'); if(ring) ring.style.strokeDashoffset=GB_C*(1-pct/100); const pe=card.querySelector('[data-gpct]'); if(pe) pe.textContent=pct+'%'; }
   }
-  function addGoalStep(gid,title,min){ const arr=load(KEYS.hubGoals,[]); const g=arr.find(x=>x.id===gid); if(!g) return; if(!Array.isArray(g.steps)) g.steps=[]; g.steps.push({id:uid(),title:title,min:(min||''),done:false}); save(KEYS.hubGoals,arr); renderGoalsBoard(); }
-  function delGoalStep(gid,sid){ const arr=load(KEYS.hubGoals,[]); const g=arr.find(x=>x.id===gid); if(!g||!Array.isArray(g.steps)) return; g.steps=g.steps.filter(x=>x.id!==sid); save(KEYS.hubGoals,arr); renderGoalsBoard(); }
+  function addGoalStep(gid,title,min){ const arr=load(KEYS.hubGoals,[]); const g=arr.find(x=>x.id===gid); if(!g) return; if(!Array.isArray(g.steps)) g.steps=[]; g.steps.push({id:uid(),title:title,min:(min||''),done:false}); g.progress=Math.round(g.steps.filter(x=>x.done).length/g.steps.length*100); save(KEYS.hubGoals,arr); renderGoalsBoard(); }
+  function delGoalStep(gid,sid){ const arr=load(KEYS.hubGoals,[]); const g=arr.find(x=>x.id===gid); if(!g||!Array.isArray(g.steps)) return; g.steps=g.steps.filter(x=>x.id!==sid); if(g.steps.length) g.progress=Math.round(g.steps.filter(x=>x.done).length/g.steps.length*100); save(KEYS.hubGoals,arr); renderGoalsBoard(); }
 
   // Uni unten auf dem Kompass: einfacher Stundenplan + Prüfungsliste mit Noten.
   let uniEditPlan=null, uniEditExam=null;
