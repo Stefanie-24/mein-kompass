@@ -91,6 +91,7 @@ p, li, .hub-list-item, td, th, label, input, textarea, select, button{ font-size
 .nav-item{ text-align:left; background:none; border:1px solid transparent; border-radius:10px; padding:12px 14px; font-size:15px !important; font-weight:600; color:var(--text); cursor:pointer; transition:background .12s ease; }
 .nav-item:hover{ background:var(--surface-hover); }
 .nav-item.active{ background:var(--rose-soft); color:var(--rose-deep); border-color:var(--rose-deep); }
+.nav-ext{ text-decoration:none; }
 
 :root{
   /* Helles Creme, Marineblau-Schrift & -Akzente */
@@ -1059,15 +1060,17 @@ footer.foot{
 .up-x{position:absolute;top:2px;right:3px;border:none;background:none;color:var(--text-faint);font-size:14px;line-height:1;cursor:pointer;padding:0 2px;}
 .up-x:hover{color:var(--rose-deep);}
 .up-empty{font-size:12px;color:var(--text-faint);text-align:center;padding:6px 0;}
-.up-add,.ux-add{display:flex;gap:6px;flex-wrap:wrap;align-items:center;border-top:1px solid var(--border);padding-top:12px;}
-.up-add select,.up-add input,.ux-add input{border:1px solid var(--border-strong);background:var(--surface);border-radius:8px;padding:7px 9px;font-size:13px;color:var(--text);font-family:'Quicksand',sans-serif;min-width:0;}
-.up-add #upSubj{flex:1;min-width:90px;} .up-add #upRoom{width:80px;}
-.ux-add #uxSubj{flex:1;min-width:110px;}
+.up-add,.ux-add{display:flex;gap:10px 12px;flex-wrap:wrap;align-items:flex-end;border-top:1px solid var(--border);padding-top:16px;}
+.uf{display:flex;flex-direction:column;gap:5px;min-width:0;}
+.uf label{font-size:10px;letter-spacing:.05em;text-transform:uppercase;color:var(--text-faint);font-weight:600;padding-left:2px;}
+.uf-grow{flex:1;min-width:130px;}
+.up-add select,.up-add input,.ux-add input{border:1px solid var(--border-strong);background:var(--surface);border-radius:9px;padding:9px 10px;font-size:13.5px;color:var(--text);font-family:inherit;width:100%;min-width:0;}
+.uf .uf-btn, .up-add .uf-btn, .ux-add .uf-btn{align-self:flex-end;}
+.up-add .uf-btn, .ux-add .uf-btn{height:38px;}
 @media(max-width:700px){
-  .up-add, .ux-add{flex-direction:column;align-items:stretch;gap:8px;}
-  .up-add select, .up-add input, .ux-add input{width:100%;flex:none;min-width:0;}
-  .up-dash{display:none;}
-  .up-add .btn-small, .ux-add .btn-small{width:100%;}
+  .up-add, .ux-add{flex-direction:column;align-items:stretch;gap:12px;}
+  .uf, .uf-grow{width:100%;flex:none;}
+  .up-add .uf-btn, .ux-add .uf-btn, .up-add .btn-text, .ux-add .btn-text{width:100%;}
 }
 .ux-list{display:flex;flex-direction:column;gap:7px;margin:0 0 12px;}
 .ux-row{display:flex;align-items:center;gap:8px;background:var(--bg-soft);border:1px solid var(--border);border-radius:9px;padding:8px 10px;}
@@ -1712,6 +1715,8 @@ window.dispatchEvent(new CustomEvent('kompass-boot'));
       <button type="button" class="nav-item nav-mod" data-card="card-dream">💭 Träume</button>
       <button type="button" class="nav-item nav-mod" data-card="card-habits">🔁 Gewohnheiten</button>
       <button type="button" class="nav-item nav-mod" data-card="card-reading">📚 Bücher</button>
+      <p class="nav-drawer-title" style="margin-top:16px;">Tools</p>
+      <a class="nav-item nav-ext" href="https://haushalt-scanner.netlify.app/" target="_blank" rel="noopener">🧾 Haushalt-Scanner</a>
     </div>
   </div>
 
@@ -3059,11 +3064,23 @@ window.dispatchEvent(new CustomEvent('kompass-boot'));
     el.innerHTML =
       '<div class="uni-grid">'
       + '<section class="card uni-card"><p class="dt-lbl">🎓 Stundenplan'+(editP?' · <span class="uni-editing">bearbeiten</span>':'')+'</p><div class="up-grid">'+cols+'</div>'
-      +   '<div class="up-add"><select id="upDay">'+DAYS.map((d,i)=>'<option value="'+i+'"'+(editP&&editP.day===i?' selected':'')+'>'+d+'</option>').join('')+'</select>'
-      +     '<input id="upTime" type="time" title="Beginn" value="'+av(editP&&editP.time)+'"><span class="up-dash">–</span><input id="upEnd" type="time" title="Ende" value="'+av(editP&&editP.endTime)+'"><input id="upSubj" type="text" placeholder="Fach" value="'+av(editP&&editP.subject)+'"><input id="upRoom" type="text" placeholder="Raum" value="'+av(editP&&editP.room)+'"><button type="button" class="btn-small" id="upAdd">'+(editP?'Speichern':'＋')+'</button>'+(editP?'<button type="button" class="btn-text" id="upCancel">Abbrechen</button>':'')+'</div>'
+      +   '<div class="up-add">'
+      +     '<div class="uf"><label>Tag</label><select id="upDay">'+DAYS.map((d,i)=>'<option value="'+i+'"'+(editP&&editP.day===i?' selected':'')+'>'+d+'</option>').join('')+'</select></div>'
+      +     '<div class="uf"><label>Beginn</label><input id="upTime" type="time" value="'+av(editP&&editP.time)+'"></div>'
+      +     '<div class="uf"><label>Ende</label><input id="upEnd" type="time" value="'+av(editP&&editP.endTime)+'"></div>'
+      +     '<div class="uf uf-grow"><label>Fach</label><input id="upSubj" type="text" placeholder="z.B. Mathe" value="'+av(editP&&editP.subject)+'"></div>'
+      +     '<div class="uf"><label>Raum</label><input id="upRoom" type="text" placeholder="HS I" value="'+av(editP&&editP.room)+'"></div>'
+      +     '<button type="button" class="btn-small uf-btn" id="upAdd">'+(editP?'Speichern':'＋ Eintragen')+'</button>'+(editP?'<button type="button" class="btn-text" id="upCancel">Abbrechen</button>':'')
+      +   '</div>'
       + '</section>'
       + '<section class="card uni-card"><p class="dt-lbl">📝 Prüfungen &amp; Noten'+(editX?' · <span class="uni-editing">bearbeiten</span>':'')+'</p><div class="ux-list">'+exRows+'</div>'
-      +   '<div class="ux-add"><input id="uxSubj" type="text" placeholder="Prüfung / Fach" value="'+av(editX&&editX.subject)+'"><input id="uxDate" type="date" title="Datum" value="'+av(editX&&editX.date)+'"><input id="uxTime" type="time" title="Uhrzeit" value="'+av(editX&&editX.time)+'"><input id="uxRoom" type="text" placeholder="Raum" value="'+av(editX&&editX.room)+'"><button type="button" class="btn-small" id="uxAdd">'+(editX?'Speichern':'＋')+'</button>'+(editX?'<button type="button" class="btn-text" id="uxCancel">Abbrechen</button>':'')+'</div>'
+      +   '<div class="ux-add">'
+      +     '<div class="uf uf-grow"><label>Prüfung / Fach</label><input id="uxSubj" type="text" placeholder="z.B. Analysis" value="'+av(editX&&editX.subject)+'"></div>'
+      +     '<div class="uf"><label>Datum</label><input id="uxDate" type="date" value="'+av(editX&&editX.date)+'"></div>'
+      +     '<div class="uf"><label>Uhrzeit</label><input id="uxTime" type="time" value="'+av(editX&&editX.time)+'"></div>'
+      +     '<div class="uf"><label>Raum</label><input id="uxRoom" type="text" placeholder="HS III" value="'+av(editX&&editX.room)+'"></div>'
+      +     '<button type="button" class="btn-small uf-btn" id="uxAdd">'+(editX?'Speichern':'＋ Eintragen')+'</button>'+(editX?'<button type="button" class="btn-text" id="uxCancel">Abbrechen</button>':'')
+      +   '</div>'
       + '</section>'
       + '</div>';
     const upAdd=document.getElementById('upAdd');
@@ -4548,6 +4565,7 @@ window.dispatchEvent(new CustomEvent('kompass-boot'));
         d.addEventListener('click', e=>{ if(e.target===d) closeNavDrawer(); });
         d.querySelectorAll('.nav-item[data-level]').forEach(b=> b.addEventListener('click', ()=> switchLevel(b.dataset.level)));
         d.querySelectorAll('.nav-item[data-card]').forEach(b=> b.addEventListener('click', ()=>{ closeNavDrawer(); if(currentLevel!=='kompass') switchLevel('kompass'); if(window.openKompassCard) window.openKompassCard(b.dataset.card); }));
+        d.querySelectorAll('.nav-ext').forEach(b=> b.addEventListener('click', ()=> closeNavDrawer()));
       }
     }
 
