@@ -6455,6 +6455,7 @@ window.dispatchEvent(new CustomEvent('kompass-boot'));
         const el=document.getElementById('jrView');
         el.innerHTML = `
           ${ciHasDraft?`<p class="jr-draft">Ein lokaler Entwurf wurde wiederhergestellt. <button type="button" class="btn-text" id="discardDraftBtn">Entwurf verwerfen</button></p>`:''}
+          <div class="card"><p class="jr-label">Wie geht es dir heute?</p>${sliderRow('mood','Stimmung',ciState.mood)}${sliderRow('energy','Energie',ciState.energy)}${sliderRow('stress','Stress',ciState.stress)}</div>
           <div class="card"><p class="jr-label">Emotionen</p><div class="chip-row" id="emotionChips">${EMOTIONS.map(e=>`<button type="button" class="chip ${ciState.emotions.includes(e)?'active':''}" data-emotion="${e}">${e}</button>`).join('')}</div></div>
           <div class="card">
             <label class="jr-label" for="journalTextArea">Journal</label>
