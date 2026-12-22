@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Kompass">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="theme-color" content="#F4EEE0">
+<meta name="theme-color" content="#EFEEE9">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/tabler-icons/2.47.0/iconfont/tabler-icons.min.css">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.3/chart.umd.min.js"></script>
 <style>
@@ -35,7 +35,7 @@ p, li, .hub-list-item, td, th, label, input, textarea, select, button{ font-size
 
 /* Hub-Kacheln: kleiner & rote Umrandung (Bordeaux), einheitlich */
 /* Knowledge Hub als ruhige Listen-Zeilen (Variante B) */
-#viewHub .hub-areas{ display:flex !important; flex-direction:column !important; gap:0 !important; grid-template-columns:none !important; background:var(--surface); border:0.5px solid var(--border); border-radius:14px; overflow:hidden; margin:0 0 16px !important; box-shadow:0 1px 3px rgba(31,58,95,0.04); }
+#viewHub .hub-areas{ display:flex !important; flex-direction:column !important; gap:0 !important; grid-template-columns:none !important; background:var(--surface); border:0.5px solid var(--border); border-radius:14px; overflow:hidden; margin:0 0 16px !important; box-shadow:0 1px 3px rgba(28,33,40,0.04); }
 #viewHub .area-card{ display:flex !important; flex-direction:row !important; align-items:center !important; gap:12px !important; padding:13px 15px !important; border:none !important; border-bottom:0.5px solid var(--border) !important; border-radius:0 !important; min-height:0 !important; box-shadow:none !important; background:none !important; text-align:left !important; }
 #viewHub .hub-areas .area-card:last-child{ border-bottom:none !important; }
 #viewHub .area-card:hover{ background:var(--surface-hover) !important; transform:none !important; box-shadow:none !important; }
@@ -92,38 +92,280 @@ p, li, .hub-list-item, td, th, label, input, textarea, select, button{ font-size
 .nav-item:hover{ background:var(--surface-hover); }
 .nav-item.active{ background:var(--rose-soft); color:var(--rose-deep); border-color:var(--rose-deep); }
 .nav-ext{ text-decoration:none; }
+.life-tabs{ display:flex; gap:6px; overflow-x:auto; padding:2px 0 16px; margin:0 2px; -webkit-overflow-scrolling:touch; }
+.life-tabs::-webkit-scrollbar{ display:none; }
+.life-tab{ flex:none; border:none; background:none; color:var(--text-dim); font-size:13.5px; font-weight:600; padding:8px 15px; border-radius:999px; cursor:pointer; white-space:nowrap; font-family:inherit; transition:background .12s ease, color .12s ease; }
+.life-tab:hover{ background:var(--surface-hover); color:var(--text); }
+.life-tab.on{ background:var(--rose-deep); color:#fff; }
+
+/* ===== Demo-Optik: ruhigere Zeilen, grüne Häkchen, weiche Felder ===== */
+/* Grüne runde Häkchen (wie in der Life-Dashboard-Demo) */
+.task-check{ border-radius:50% !important; border-color:#CDD2D8 !important; color:#fff !important; }
+.task-row.is-done .task-check{ background:var(--sage-deep) !important; border-color:var(--sage-deep) !important; color:#fff !important; }
+/* Aufgaben-Zeilen im Cockpit: Kreis grün werden lassen */
+.tc-circ{ transition:background .15s ease, border-color .15s ease; }
+.tc-circ:hover{ border-color:var(--sage-deep); }
+/* Listen-Einträge: flache Hairline-Zeilen statt gefüllter Kästchen */
+.entry-list{ gap:0 !important; }
+.entry{ background:none !important; border-radius:0 !important; border-top:1px solid var(--border); padding:11px 2px !important; }
+.entry:first-child{ border-top:none; }
+/* Eingabefelder & Buttons: weicher und runder */
+.field input,.field select{ border-radius:11px !important; padding:10px 12px !important; border-color:var(--border) !important; }
+.quick-add{ gap:10px !important; }
+.btn{ border-radius:11px !important; padding:10px 16px !important; }
+.btn-small{ border-radius:999px !important; }
+/* Karten einen Tick runder, wie die Demo-Kacheln */
+.card, .tc-card{ border-radius:18px; }
+
+/* Tab-Leiste: aktiver Tab schwarz, etwas großzügiger (wie die Planner-Vorlage) */
+.life-tab{ font-size:14px; padding:9px 16px; }
+.life-tab.on{ background:#1C2127 !important; color:#fff !important; }
+
+/* ===== „Heute" im Planner-Stil (Wochenstreifen + Tagesplan + Wellness) ===== */
+.lt-week{ display:grid; grid-template-columns:repeat(7,1fr); gap:8px; margin:0 0 18px; }
+@media(max-width:620px){ .lt-week{ gap:6px; } }
+.lt-day{ background:var(--surface); border:1px solid var(--border); border-radius:16px; padding:10px 4px 12px; text-align:center; }
+.lt-day.is-today{ background:#1C2127; border-color:#1C2127; }
+.lt-wd{ font-size:11px; font-weight:600; color:var(--text-faint); margin-bottom:7px; }
+.lt-day.is-today .lt-wd{ color:#B9C0C8; }
+.lt-ring{ width:34px; height:34px; margin:0 auto; position:relative; }
+.lt-ring svg{ transform:rotate(-90deg); display:block; }
+.lt-ring .bg{ fill:none; stroke:rgba(28,33,40,.14); stroke-width:3; }
+.lt-day.is-today .lt-ring .bg{ stroke:rgba(255,255,255,.25); }
+.lt-ring .fg{ fill:none; stroke:var(--sage-deep); stroke-width:3; stroke-linecap:round; transition:stroke-dashoffset .8s ease; }
+.lt-day.is-today .lt-ring .fg{ stroke:#fff; }
+.lt-ring .n{ position:absolute; inset:0; display:flex; align-items:center; justify-content:center; font-size:12.5px; font-weight:600; color:var(--text); }
+.lt-day.is-today .lt-ring .n{ color:#fff; }
+
+.lt-grid{ display:grid; grid-template-columns:1.5fr 1fr; gap:16px; align-items:start; }
+@media(max-width:760px){ .lt-grid{ grid-template-columns:1fr; } }
+.lt-card{ background:var(--surface); border:1px solid var(--border); border-radius:18px; padding:18px 20px; box-shadow:0 1px 3px rgba(28,33,40,.04); }
+.lt-ch{ display:flex; align-items:center; gap:10px; margin:0 0 12px; }
+.lt-ch h3{ margin:0; font-size:17px; font-weight:600; color:var(--text); letter-spacing:-.01em; }
+.lt-count{ font-size:12.5px; color:var(--text-faint); font-weight:600; }
+.lt-plus{ margin-left:auto; width:28px; height:28px; border-radius:50%; background:#1C2127; color:#fff; border:none; display:flex; align-items:center; justify-content:center; font-size:15px; line-height:1; cursor:pointer; flex:none; }
+.lt-row{ display:flex; align-items:center; gap:12px; padding:11px 0; border-top:1px solid var(--border); }
+.lt-row:first-of-type{ border-top:none; }
+.lt-tick{ width:22px; height:22px; border-radius:50%; border:2px solid #CDD2D8; background:var(--surface); flex:none; display:flex; align-items:center; justify-content:center; color:#fff; font-size:13px; line-height:1; cursor:pointer; }
+.lt-row.done .lt-tick{ background:var(--sage-deep); border-color:var(--sage-deep); }
+.lt-tt{ flex:1; font-size:14px; font-weight:500; color:var(--text); cursor:pointer; }
+.lt-row.done .lt-tt{ color:var(--text-faint); text-decoration:line-through; }
+.lt-over{ font-size:10.5px; font-weight:600; color:var(--wine-deep); background:var(--wine-soft); border-radius:999px; padding:3px 9px; flex:none; }
+.lt-empty{ color:var(--text-faint); font-size:14px; margin:8px 0 0; }
+.lt-quick{ display:flex; gap:8px; margin-top:14px; padding-top:12px; border-top:1px solid var(--border); }
+.lt-quick input{ flex:1; min-width:0; border:1px solid var(--border); background:var(--bg-soft); border-radius:11px; padding:10px 12px; font-size:14px; color:var(--text); font-family:inherit; }
+.lt-quick button{ flex:none; border:none; background:#1C2127; color:#fff; border-radius:11px; padding:10px 15px; font-size:13px; font-weight:600; cursor:pointer; }
+.lt-sub{ font-size:11px; letter-spacing:.06em; text-transform:uppercase; color:var(--text-faint); font-weight:600; margin:0 0 12px; }
+
+/* ================================================================
+   PLANNER-SKIN – übernimmt die Optik aus den Screenshots für ALLE
+   Kacheln & Seiten. Neutrale Kartenköpfe, schwarze Buttons,
+   grün/gold statt rosé, flache ruhige Karten, grüne Häkchen.
+   ================================================================ */
+/* Karten flacher & ruhiger */
+.card{
+  border-radius:18px !important;
+  border:1px solid rgba(28,33,40,.10) !important;
+  box-shadow:0 1px 3px rgba(28,33,40,.045) !important;
+  padding:18px 20px !important;
+  gap:14px !important;
+}
+.card:hover{ box-shadow:0 2px 14px rgba(28,33,40,.08) !important; border-color:rgba(28,33,40,.18) !important; }
+/* Kartenköpfe einheitlich neutral (keine rosé/sand Akzente mehr) */
+.card-head h2{ font-size:17px !important; font-weight:600 !important; letter-spacing:-.01em !important; color:var(--text) !important; }
+.card-head .icon{ width:20px !important; height:20px !important; color:var(--text-dim) !important; }
+.card-finance h2,.card-calendar h2,.card-health h2,.card-cycle h2,.card-book h2,.card-dream h2,.card-reading h2,.card-habits h2{ color:var(--text) !important; }
+.card-finance .icon,.card-calendar .icon,.card-health .icon,.card-cycle .icon{ color:var(--text-dim) !important; }
+.card-sub{ color:var(--text-faint) !important; font-size:12px !important; }
+
+/* Buttons global: Primär schwarz & rund, Sekundär als Pille */
+.btn,
+.card-finance .btn,.card-calendar .btn,.card-cycle .btn,.card-health .btn{
+  background:#1C2127 !important; color:#fff !important;
+  border-radius:11px !important; padding:10px 16px !important; font-weight:600 !important;
+}
+.btn:hover{ filter:brightness(1.18) !important; }
+.btn-small{ border-radius:999px !important; border:1px solid var(--border) !important; background:var(--surface) !important; color:var(--text-dim) !important; padding:7px 14px !important; font-weight:600 !important; }
+.btn-small:hover{ background:var(--surface-hover) !important; }
+.btn-ghost{ border-radius:999px !important; background:var(--surface) !important; }
+
+/* Eingabefelder weich & rund */
+.field input,.field select,.field textarea,
+input[type=text],input[type=number],input[type=date],input[type=time],select,textarea{
+  border-radius:11px !important;
+}
+.field input,.field select,.field textarea{
+  background:var(--bg-soft) !important; border:1px solid var(--border) !important; padding:10px 12px !important;
+}
+
+/* Overview-/Statistik-Kacheln */
+.stat-tile{ border-radius:16px !important; border:1px solid rgba(28,33,40,.10) !important; box-shadow:none !important; }
+.stat-value{ font-weight:600 !important; }
+
+/* Eyebrow/Divider ruhiger */
+.eyebrow{ color:var(--text-faint) !important; letter-spacing:.14em !important; }
+.divider{ color:var(--text-faint) !important; }
+
+/* Pillen/Chips & Filter: aktiver Zustand schwarz */
+.pill.is-active,.pill.active,.chip.is-active,.chip.active,.tag.is-active,.filter.active,.seg.active,.seg.is-active{
+  background:#1C2127 !important; color:#fff !important; border-color:#1C2127 !important;
+}
+
+/* Fortschrittsbalken in Grün statt rosé (Planner-Akzent) */
+.mini-bar .fill{ background:var(--sage-deep) !important; }
+.bar .fill,.progress .fill,.prog .fill{ background:var(--sage-deep) !important; }
+
+/* Erledigte Häkchen überall grün & rund */
+.task-check,.t-check,.sub-check{ border-radius:50% !important; }
+.is-done .task-check,.is-done .t-check,.task-row.is-done .task-check,.t-row.is-done .t-check{
+  background:var(--sage-deep) !important; border-color:var(--sage-deep) !important; color:#fff !important;
+}
+
+/* Listen als flache Hairline-Zeilen (kein gefülltes Kästchen) */
+.entry-list{ gap:0 !important; }
+.entry{ background:none !important; border-radius:0 !important; border-top:1px solid var(--border) !important; padding:12px 2px !important; }
+.entry:first-child{ border-top:none !important; }
+
+/* Kopfbereich kompakt wie in den Screenshots (kein großer Hero, keine Zierlinie) */
+.hero{ padding:22px 8px 10px !important; }
+.hero h1{ font-size:23px !important; font-weight:600 !important; }
+.hero .date{ font-size:13px !important; color:var(--text-faint) !important; }
+.eyebrow{ display:none !important; }
+.divider{ display:none !important; }
+.life-tabs{ margin-top:4px !important; }
+
+/* dash-top-Labels ruhiger: sentence-feel, zartes Grau statt lautem Dunkel */
+.dt-lbl,.bk-sub{ font-weight:600 !important; font-size:11px !important; letter-spacing:.06em !important; color:var(--text-faint) !important; }
+.dt-ev-date{ color:var(--text-dim) !important; font-weight:600 !important; }
+.bk-balance{ font-weight:600 !important; }
+.bk-sheet{ color:var(--text-dim) !important; }
+.bk-open{ background:#1C2127 !important; color:#fff !important; border:none !important; border-radius:11px !important; padding:9px 16px !important; }
+.bk-open:hover{ filter:brightness(1.18) !important; background:#1C2127 !important; }
+.dt-cal,.bk-card{ border-radius:18px !important; box-shadow:0 1px 3px rgba(28,33,40,.045) !important; }
+.mc-today{ background:#1C2127 !important; color:#fff !important; }
+.mc-has:not(.mc-today)::after{ background:var(--sage-deep) !important; }
+
+/* Reiter öffnen als VOLLE SEITE statt kleinem Popup (wie in den Screenshots) */
+#kCardOverlay{ background:var(--bg) !important; align-items:flex-start !important; justify-content:center !important; overflow-y:auto !important; padding:26px 20px 70px !important; }
+#kCardOverlay .modal{ width:100% !important; max-width:1180px !important; background:transparent !important; box-shadow:none !important; border:none !important; padding:0 !important; max-height:none !important; border-radius:0 !important; }
+#kCardOverlay #kCardBody{ margin-top:4px; }
+#kCardOverlay #kCardBody > .card{ box-shadow:none !important; border:none !important; background:transparent !important; padding:0 !important; }
+#kCardOverlay #kCardBody > .card > .card-head{ margin-bottom:6px; }
+#kCardOverlay #kCardBody > .card > .card-head h2{ font-size:27px !important; font-weight:600 !important; }
+#kCardOverlay #kCardBody > .card > .card-head .icon{ width:24px !important; height:24px !important; }
+#kCardOverlay .modal-close{ position:absolute; top:22px; right:24px; width:38px; height:38px; border-radius:50%; background:var(--surface); border:1px solid var(--border); color:var(--text-dim); font-size:16px; display:flex; align-items:center; justify-content:center; cursor:pointer; z-index:5; }
+#kCardOverlay .modal-close:hover{ background:var(--surface-hover); color:var(--text); }
+
+/* Finanzen-Seite: Kontostand-Hero + Ausgaben-Balken (wie „Money" im Beispiel) */
+.fin-hero{ margin:4px 0 2px; }
+.fin-bal{ font-size:34px; font-weight:600; letter-spacing:-.02em; color:var(--text); line-height:1.1; }
+.fin-inc{ font-size:12.5px; color:var(--text-faint); margin-top:4px; }
+.fin-budget{ height:12px; border-radius:999px; overflow:hidden; display:flex; gap:2px; margin:16px 0 10px; background:var(--bg-soft); }
+.fin-budget i{ display:block; height:100%; }
+.fin-leg{ display:flex; flex-wrap:wrap; gap:12px; }
+.fin-leg span{ font-size:11.5px; color:var(--text-dim); display:flex; align-items:center; gap:6px; }
+.fin-dot{ width:8px; height:8px; border-radius:50%; display:inline-block; flex:none; }
+
+/* Today-Seite: Fortschrittskarten + Seitenspalte (Coming up / Gewohnheiten / Wellness) */
+.lt-prog{ display:grid; grid-template-columns:repeat(3,1fr); gap:14px; margin:0 0 16px; }
+@media(max-width:760px){ .lt-prog{ grid-template-columns:1fr; } }
+.lt-pcard{ background:var(--surface); border:1px solid var(--border); border-radius:18px; padding:16px 18px; box-shadow:0 1px 3px rgba(28,33,40,.045); }
+.lt-phead{ display:flex; align-items:baseline; justify-content:space-between; }
+.lt-pname{ font-size:14px; font-weight:600; color:var(--text); }
+.lt-ppct{ font-size:15px; font-weight:600; color:var(--text); }
+.lt-ptrack{ height:7px; border-radius:999px; background:var(--bg-soft); overflow:hidden; margin:12px 0 8px; }
+.lt-pfill{ display:block; height:100%; background:var(--sage-deep); border-radius:999px; transition:width .8s ease; }
+.lt-psub{ font-size:11.5px; color:var(--text-faint); }
+.lt-side{ display:flex; flex-direction:column; gap:16px; }
+.lt-ev{ display:flex; gap:10px; align-items:baseline; padding:9px 0; border-top:1px solid var(--border); }
+.lt-ev:first-of-type{ border-top:none; }
+.lt-ev .d{ font-size:11.5px; color:var(--text-dim); font-weight:600; min-width:48px; flex:none; }
+.lt-ev .t{ font-size:13.5px; color:var(--text); }
+
+/* Alte Kachel-/Dashboard-Blöcke auf „Heute" ausblenden – Module sind jetzt Reiter */
+#kompassGrid{ display:none !important; }
+#viewKompass > .overview{ display:none !important; }
+#dashTop{ display:none !important; }
+#uniLaunch{ display:none !important; }
+
+/* Uni nur auf der eigenen Seite, nicht auf Home */
+#uniBoard{ display:none !important; }
+#viewModule #uniBoard{ display:block !important; }
+
+/* Modul-Seite: Kopf mit Zurück-Button + großem Titel */
+.vm-head{ display:flex; align-items:center; gap:12px; margin:2px 0 18px; }
+.vm-back{ width:38px; height:38px; border-radius:50%; background:var(--surface); border:1px solid var(--border); color:var(--text-dim); font-size:18px; cursor:pointer; display:flex; align-items:center; justify-content:center; flex:none; }
+.vm-back:hover{ background:var(--surface-hover); color:var(--text); }
+.vm-title{ margin:0; font-size:26px; font-weight:600; color:var(--text); letter-spacing:-.01em; }
+/* Module als echte Seite: kein Kachel-Rahmen, Inhalt direkt */
+#moduleBody > .card{ box-shadow:none !important; border:none !important; background:transparent !important; padding:0 !important; gap:16px !important; margin:0 !important; }
+#moduleBody .uni-grid{ margin:0 !important; }
+/* Einzel-Seite: doppelten Titel (Kopf + Kartentitel) vermeiden */
+#moduleBody:not(.vm-multi) > .card > .card-head{ display:none !important; }
+/* Kombi-Seite (Wohlbefinden): Abschnitte mit Titel + Trennlinie */
+#moduleBody.vm-multi > .card{ margin-bottom:26px !important; }
+#moduleBody.vm-multi > .card + .card{ border-top:1px solid var(--border) !important; padding-top:24px !important; }
+#moduleBody.vm-multi > .card > .card-head h2{ font-size:19px !important; }
+
+/* Hamburger (☰) wird nicht mehr gebraucht – alle Bereiche sind oben als Reiter */
+#menuBtn{ display:none !important; }
+
+/* Eingebettete externe Seite (Haushalt-Scanner) */
+.vm-ext{ display:flex; flex-direction:column; gap:10px; }
+.vm-ext-hint{ font-size:12.5px; color:var(--text-faint); margin:0; }
+.vm-ext-frame{ width:100%; height:72vh; min-height:420px; border:1px solid var(--border); border-radius:14px; background:var(--surface); }
+
+/* Kalender: volle Monatsansicht */
+.cal-month{ margin:4px 0 10px; }
+.cm-head{ display:flex; align-items:center; gap:8px; margin:0 0 12px; }
+.cm-title{ font-size:18px; font-weight:600; color:var(--text); margin:0; flex:1; }
+.cm-nav{ width:32px; height:32px; border-radius:50%; border:1px solid var(--border); background:var(--surface); color:var(--text-dim); cursor:pointer; font-size:15px; display:flex; align-items:center; justify-content:center; flex:none; }
+.cm-nav:hover{ background:var(--surface-hover); color:var(--text); }
+.cm-wd{ display:grid; grid-template-columns:repeat(7,1fr); gap:8px; margin-bottom:8px; }
+.cm-wd span{ font-size:11px; color:var(--text-faint); font-weight:600; padding-left:4px; }
+.cm-grid{ display:grid; grid-template-columns:repeat(7,1fr); gap:8px; }
+.cm-cell{ background:var(--bg-soft); border:1px solid var(--border); border-radius:12px; min-height:82px; padding:7px 8px; cursor:pointer; overflow:hidden; transition:background .12s ease; }
+.cm-cell:hover{ background:var(--surface-hover); }
+.cm-cell.empty{ background:none; border:none; cursor:default; }
+.cm-dn{ font-size:13px; font-weight:600; color:var(--text); display:inline-flex; align-items:center; justify-content:center; }
+.cm-cell.today .cm-dn{ background:#1C2127; color:#fff; width:23px; height:23px; border-radius:50%; }
+.cm-ev{ font-size:10px; margin-top:4px; background:var(--sage-soft); color:var(--sage-deep); border-radius:6px; padding:2px 5px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.cm-more{ font-size:10px; color:var(--text-faint); margin-top:3px; }
+@media(max-width:620px){ .cm-cell{ min-height:60px; } .cm-ev{ font-size:9px; } }
+/* 7-Tage-Mini-Balken im Kalender entfällt (Monatsansicht ersetzt ihn) */
+#calendarChart{ display:none !important; }
 
 :root{
-  /* Helles Creme, Marineblau-Schrift & -Akzente */
-  --bg:#F4EEE0;
-  --bg-soft:#F8F3E8;
-  --surface:#FCF8F0;
-  --surface-hover:#ECE3D2;
-  --border:rgba(31,58,95,0.18);
-  --border-strong:rgba(31,58,95,0.38);
-  --text:#1F3A5F;
-  --text-dim:#4A6485;
-  --text-faint:#8A9BB2;
+  /* Helles Off-White / Greige, dunkle Akzente (Life-Dashboard-Look) */
+  --bg:#EFEEE9;
+  --bg-soft:#F6F5F1;
+  --surface:#FFFFFF;
+  --surface-hover:#F2F1EC;
+  --border:rgba(28,33,40,0.12);
+  --border-strong:rgba(28,33,40,0.30);
+  --text:#242A33;
+  --text-dim:#6E7680;
+  --text-faint:#9BA2AB;
 
-  --sand-deep:#6E7E95;
-  --sand-soft:rgba(31,58,95,0.10);
+  --sand-deep:#7A828C;
+  --sand-soft:rgba(28,33,40,0.08);
 
-  /* Hauptfarbe = Marineblau */
-  --rose:#2E5080;
-  --rose-deep:#1F3A5F;
-  --rose-soft:rgba(31,58,95,0.10);
+  /* Hauptakzent = Anthrazit / Schwarz */
+  --rose:#3A424D;
+  --rose-deep:#242A33;
+  --rose-soft:rgba(28,33,40,0.08);
 
-  --accent:#38598C;
-  --accent-deep:#1F3A5F;
-  --accent-soft:rgba(31,58,95,0.14);
+  --accent:#3A424D;
+  --accent-deep:#242A33;
+  --accent-soft:rgba(28,33,40,0.12);
 
   --gold:#C9A15A;
   --gold-deep:#9C7A38;
   --gold-soft:rgba(201,161,90,0.20);
 
-  --sage:#7A9A56;
-  --sage-deep:#5A7838;
-  --sage-soft:rgba(122,154,86,0.18);
+  --sage:#6FA07E;
+  --sage-deep:#4E7A5C;
+  --sage-soft:rgba(111,160,126,0.18);
 
   --sky:#9AA8C7;
   --sky-deep:#7285A8;
@@ -176,7 +418,7 @@ html{scroll-behavior:smooth;}
 body{
   margin:0;
   background:
-    radial-gradient(ellipse at top left, rgba(31,58,95,0.05), transparent 45%),
+    radial-gradient(ellipse at top left, rgba(28,33,40,0.05), transparent 45%),
     radial-gradient(ellipse at bottom right, rgba(156,106,112,0.07), transparent 45%),
     var(--bg);
   color:var(--text);
@@ -296,7 +538,7 @@ body{
   display:flex;
   flex-direction:column;
   gap:16px;
-  box-shadow:0 1px 3px rgba(31,58,95,0.05), 0 8px 24px rgba(31,58,95,0.04);
+  box-shadow:0 1px 3px rgba(28,33,40,0.05), 0 8px 24px rgba(28,33,40,0.04);
 }
 .card-head{
   display:flex;
@@ -1043,7 +1285,7 @@ footer.foot{
 .up-col{min-width:0;}
 @media(max-width:700px){
   .up-grid{display:flex;flex-direction:column;gap:0;}
-  .up-col{flex:none;width:100%;border-top:1px solid rgba(31,58,95,.08);margin-top:4px;padding-top:10px;}
+  .up-col{flex:none;width:100%;border-top:1px solid rgba(28,33,40,.08);margin-top:4px;padding-top:10px;}
   .up-col:first-child{border-top:none;margin-top:0;padding-top:0;}
   .up-day{text-align:left;font-size:12px;margin-bottom:8px;}
   .up-slot{margin-bottom:8px;padding-right:26px;}
@@ -1084,13 +1326,13 @@ footer.foot{
 .gb-top{display:flex;align-items:center;gap:14px;margin-bottom:10px;}
 .gb-ring-wrap{position:relative;width:52px;height:52px;flex:none;}
 .gb-ring{width:52px;height:52px;display:block;}
-.gb-rbg{fill:none;stroke:rgba(31,58,95,.12);stroke-width:4;}
+.gb-rbg{fill:none;stroke:rgba(28,33,40,.12);stroke-width:4;}
 .gb-rfg{fill:none;stroke:var(--rose-deep);stroke-width:4;stroke-linecap:round;transform:rotate(-90deg);transform-origin:50% 50%;transition:stroke-dashoffset .7s cubic-bezier(.4,0,.2,1);}
 .gb-pct{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:600;color:var(--rose-deep);}
 .gb-meta{flex:1;min-width:0;}
 .gb-meta h3{margin:0 0 3px;font-size:15.5px;font-weight:600;}
 .gb-mile{font-size:11.5px;color:var(--text-dim);margin:0;}
-.gb-step{display:flex;align-items:center;gap:11px;padding:8px 0;border-top:1px solid rgba(31,58,95,.08);cursor:pointer;}
+.gb-step{display:flex;align-items:center;gap:11px;padding:8px 0;border-top:1px solid rgba(28,33,40,.08);cursor:pointer;}
 .gb-box{width:19px;height:19px;border-radius:50%;border:1.6px solid var(--text-faint);flex:none;display:flex;align-items:center;justify-content:center;color:#FCF8F0;font-size:12px;}
 .gb-box i{opacity:0;}
 .gb-step.done .gb-box{background:var(--rose-deep);border-color:var(--rose-deep);}
@@ -1101,14 +1343,14 @@ footer.foot{
 .gb-x{border:none;background:none;color:var(--text-faint);font-size:15px;cursor:pointer;padding:0 2px;flex:none;line-height:1;}
 .gb-x:hover{color:var(--rose-deep);}
 .gb-empty{font-size:12.5px;color:var(--text-faint);margin:6px 0;}
-.gb-add{display:flex;gap:8px;margin-top:12px;padding-top:12px;border-top:1px solid rgba(31,58,95,.08);}
+.gb-add{display:flex;gap:8px;margin-top:12px;padding-top:12px;border-top:1px solid rgba(28,33,40,.08);}
 .gb-add-t{flex:1;border:1px solid var(--border-strong);background:var(--surface);border-radius:10px;padding:8px 11px;font-size:13px;color:var(--text);font-family:inherit;}
 .gb-add-m{width:62px;border:1px solid var(--border-strong);background:var(--surface);border-radius:10px;padding:8px 8px;font-size:13px;color:var(--text);font-family:inherit;}
 .gb-add button{border:none;background:var(--rose-deep);color:#FCF8F0;border-radius:10px;padding:8px 14px;font-size:14px;cursor:pointer;}
 
 /* Lebendiges Navy-Leuchten der Karten beim Drüberfahren */
 .card, .tc-card{transition:border-color .2s ease, box-shadow .2s ease;}
-.card:hover, .tc-card:hover{border-color:rgba(31,58,95,.40) !important;box-shadow:0 2px 18px rgba(31,58,95,.12) !important;}
+.card:hover, .tc-card:hover{border-color:rgba(28,33,40,.40) !important;box-shadow:0 2px 18px rgba(28,33,40,.12) !important;}
 .hero #greeting .car{display:inline-block;width:2px;height:.75em;background:var(--rose-deep);margin-left:2px;vertical-align:-1px;animation:gblink 1s steps(1) infinite;}
 @keyframes gblink{50%{opacity:0;}}
 
@@ -1160,7 +1402,7 @@ footer.foot{
 .pduo-tile{position:relative;height:150px;border:1.5px solid var(--rose-deep);border-radius:9px;overflow:hidden;background:var(--surface);display:flex;align-items:center;justify-content:center;cursor:pointer;}
 .pduo-tile img{width:100%;height:100%;object-fit:cover;display:block;}
 .pduo-add{color:var(--rose-deep);font-weight:600;font-size:14px;}
-.pduo-del{position:absolute;top:7px;right:7px;width:26px;height:26px;border-radius:50%;border:none;background:rgba(31,58,95,0.72);color:#fff;cursor:pointer;font-size:12px;line-height:1;display:flex;align-items:center;justify-content:center;}
+.pduo-del{position:absolute;top:7px;right:7px;width:26px;height:26px;border-radius:50%;border:none;background:rgba(28,33,40,0.72);color:#fff;cursor:pointer;font-size:12px;line-height:1;display:flex;align-items:center;justify-content:center;}
 .pduo-del:hover{background:var(--rose-deep);}
 
 /* ---- Hub-Startseite ---- */
@@ -1641,22 +1883,22 @@ window.dispatchEvent(new CustomEvent('kompass-boot'));
 </script>
 </head>
 <body>
-<div id="loginOverlay" role="dialog" aria-modal="true" aria-labelledby="loginTitle" style="display:none;position:fixed;inset:0;z-index:9999;background:#F4EEE0;align-items:center;justify-content:center;font-family:'Quicksand',system-ui,sans-serif;">
+<div id="loginOverlay" role="dialog" aria-modal="true" aria-labelledby="loginTitle" style="display:none;position:fixed;inset:0;z-index:9999;background:#EFEEE9;align-items:center;justify-content:center;font-family:'Quicksand',system-ui,sans-serif;">
   <div style="background:#FFFDF8;border:1px solid rgba(75,70,60,0.14);border-radius:16px;padding:32px;max-width:380px;width:90%;box-shadow:0 4px 20px rgba(75,70,60,0.12);">
-    <p style="margin:0 0 4px;font-family:'JetBrains Mono',monospace;font-size:12px;letter-spacing:0.18em;text-transform:uppercase;color:#1F3A5F;">— Kompass —</p>
-    <h2 id="loginTitle" style="margin:0 0 20px;font-family:'Fraunces',serif;font-weight:500;font-size:26px;color:#1F3A5F;">Anmelden</h2>
+    <p style="margin:0 0 4px;font-family:'JetBrains Mono',monospace;font-size:12px;letter-spacing:0.18em;text-transform:uppercase;color:#242A33;">— Kompass —</p>
+    <h2 id="loginTitle" style="margin:0 0 20px;font-family:'Fraunces',serif;font-weight:500;font-size:26px;color:#242A33;">Anmelden</h2>
     <div style="display:flex;flex-direction:column;gap:4px;margin-bottom:12px;">
       <label for="loginEmail" style="font-size:11px;color:#A99F94;">E-Mail</label>
       <input type="email" id="loginEmail" autocomplete="email" placeholder="name@beispiel.de"
-        style="background:#F7F4EE;border:1px solid rgba(75,70,60,0.26);color:#1F3A5F;border-radius:8px;padding:9px 10px;font-family:'Quicksand',sans-serif;font-size:14px;">
+        style="background:#F7F4EE;border:1px solid rgba(75,70,60,0.26);color:#242A33;border-radius:8px;padding:9px 10px;font-family:'Quicksand',sans-serif;font-size:14px;">
     </div>
     <div style="display:flex;flex-direction:column;gap:4px;margin-bottom:18px;">
       <label for="loginPassword" style="font-size:11px;color:#A99F94;">Passwort</label>
       <input type="password" id="loginPassword" autocomplete="current-password" placeholder="•••••••"
-        style="background:#F7F4EE;border:1px solid rgba(75,70,60,0.26);color:#1F3A5F;border-radius:8px;padding:9px 10px;font-family:'Quicksand',sans-serif;font-size:14px;">
+        style="background:#F7F4EE;border:1px solid rgba(75,70,60,0.26);color:#242A33;border-radius:8px;padding:9px 10px;font-family:'Quicksand',sans-serif;font-size:14px;">
     </div>
     <button id="loginBtn" type="button"
-      style="background:#1F3A5F;color:#FFF9F2;border:none;border-radius:8px;padding:11px;font-family:'Quicksand',sans-serif;font-weight:600;font-size:14px;cursor:pointer;width:100%;">Anmelden</button>
+      style="background:#242A33;color:#FFF9F2;border:none;border-radius:8px;padding:11px;font-family:'Quicksand',sans-serif;font-weight:600;font-size:14px;cursor:pointer;width:100%;">Anmelden</button>
     <p id="loginError" role="alert" aria-live="assertive" style="margin:12px 0 0;color:#B5564F;font-size:12px;min-height:16px;"></p>
     <p style="margin:20px 0 0;font-size:11px;color:#A99F94;text-align:center;line-height:1.5;">
       Deine Daten werden über Firebase synchronisiert und sind über deinen Login geschützt.
@@ -1685,10 +1927,24 @@ window.dispatchEvent(new CustomEvent('kompass-boot'));
   <div class="divider" role="presentation">
     <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
       <circle cx="8" cy="8" r="2.4" fill="#C9A15A"/>
-      <ellipse cx="8" cy="8" rx="3.6" ry="6" fill="none" stroke="#1F3A5F" stroke-width="0.9" opacity="0.7"/>
-      <ellipse cx="8" cy="8" rx="6" ry="3.6" fill="none" stroke="#1F3A5F" stroke-width="0.9" opacity="0.7"/>
+      <ellipse cx="8" cy="8" rx="3.6" ry="6" fill="none" stroke="#242A33" stroke-width="0.9" opacity="0.7"/>
+      <ellipse cx="8" cy="8" rx="6" ry="3.6" fill="none" stroke="#242A33" stroke-width="0.9" opacity="0.7"/>
     </svg>
   </div>
+
+  <!-- ===== Tab-Leiste (Aufbau wie Life-Dashboard) ===== -->
+  <nav class="life-tabs" id="lifeTabs" aria-label="Bereiche">
+    <button type="button" class="life-tab on" data-level="kompass">Heute</button>
+    <button type="button" class="life-tab" data-card="card-calendar">Kalender</button>
+    <button type="button" class="life-tab" data-level="hub">Knowledge Hub</button>
+    <button type="button" class="life-tab" data-level="journal">Journal</button>
+    <button type="button" class="life-tab" data-card="card-finance">Finanzen</button>
+    <button type="button" class="life-tab" data-uni="1">Uni</button>
+    <button type="button" class="life-tab" data-page="wohl">Wohlbefinden</button>
+    <button type="button" class="life-tab" data-card="card-book">Mein Buch</button>
+    <button type="button" class="life-tab" data-card="card-reading">Bücher</button>
+    <button type="button" class="life-tab" data-page="scanner">Haushalt</button>
+  </nav>
 
   <!-- ===== TOP-NAVIGATION: Kompass <-> Knowledge Hub ===== -->
   <nav class="level-nav" id="levelNav" aria-label="Ebene wählen">
@@ -1724,9 +1980,9 @@ window.dispatchEvent(new CustomEvent('kompass-boot'));
 
   <div class="photo-duo" id="photoDuo" style="display:none;"></div>
 
-  <section class="dash-top" id="dashTop"></section>
-
   <section class="today-cockpit" id="todayCockpit"></section>
+
+  <section class="dash-top" id="dashTop"></section>
 
   <section class="goals-board" id="goalsBoard"></section>
 
@@ -1825,6 +2081,7 @@ window.dispatchEvent(new CustomEvent('kompass-boot'));
         <h2>Finanzen</h2>
         <span class="card-sub" id="financeSub"></span>
       </div>
+      <div class="fin-hero" id="financeHero"></div>
       <div class="card-actions">
         <button class="btn-small" id="sheetSyncBtn" type="button">Google Sheet laden</button>
         <span class="card-sub" id="sheetStatus"></span>
@@ -1867,6 +2124,7 @@ window.dispatchEvent(new CustomEvent('kompass-boot'));
         <button class="btn-small" id="calendarSyncBtn" type="button">Mit Google Kalender abgleichen</button>
         <span class="card-sub" id="calendarStatus"></span>
       </div>
+      <div class="cal-month" id="calendarMonth"></div>
       <form class="quick-add" id="calendarForm">
         <div class="field">
           <label for="calTitle">Titel</label>
@@ -2147,6 +2405,14 @@ window.dispatchEvent(new CustomEvent('kompass-boot'));
   <!-- ===== KNOWLEDGE-HUB-EBENE (neu) ===== -->
   <div id="viewHub" style="display:none;">
     <div id="hubRoot"></div>
+  </div>
+
+  <div id="viewModule" style="display:none;">
+    <div class="vm-head">
+      <button type="button" class="vm-back" id="vmBack" aria-label="Zurück">←</button>
+      <h2 class="vm-title" id="moduleTitle">Seite</h2>
+    </div>
+    <div id="moduleBody"></div>
   </div>
 
   <footer class="foot">
@@ -2888,35 +3154,77 @@ window.dispatchEvent(new CustomEvent('kompass-boot'));
     ['card-health','🩺','Gesundheit'],['card-book','✍️','Mein Buch'],['card-dream','💭','Träume'],
     ['card-habits','🔁','Gewohnheiten'],['card-reading','📚','Bücher']
   ];
-  function openKompassCard(cls){
-    const card = document.querySelector('#kompassGrid > .'+cls) || document.querySelector('.'+cls);
-    const body = document.getElementById('kCardBody');
-    if(!card || !body) return;
-    card.classList.add('is-open');
-    body.appendChild(card);
-    document.getElementById('kCardOverlay').style.display = 'flex';
+  // ===== Modul-Seiten (echte Vollseiten statt Popup) =====
+  // Jede Seite zieht eine oder mehrere bestehende Bereiche in den Modul-Container.
+  const MODULE_DEF = {
+    'card-finance':  { title:'Finanzen',     parts:['card-finance'] },
+    'card-calendar': { title:'Kalender',     parts:['card-calendar'] },
+    'card-book':     { title:'Mein Buch',    parts:['card-book'] },
+    'card-reading':  { title:'Bücher',       parts:['card-reading'] },
+    'uni':           { title:'Uni',          parts:['uniBoard'] },
+    'wohl':          { title:'Wohlbefinden', parts:['card-habits','card-health','card-dream'] }
+  };
+  let openModuleKey = null;
+  function partNode(id){ return id==='uniBoard' ? document.getElementById('uniBoard') : document.querySelector('.'+id); }
+  function returnModuleSections(){
+    if(!openModuleKey) return;
+    const def = MODULE_DEF[openModuleKey]; if(def){
+      def.parts.forEach(id=>{ const node=partNode(id); if(!node) return; node.classList.remove('is-open');
+        if(id==='uniBoard') document.getElementById('viewKompass').appendChild(node);
+        else document.getElementById('kompassGrid').appendChild(node);
+      });
+    }
+    openModuleKey = null;
   }
-  function closeKompassCard(){
-    const ov = document.getElementById('kCardOverlay'); if(!ov) return;
-    ov.style.display = 'none';
-    const body = document.getElementById('kCardBody');
-    const grid = document.getElementById('kompassGrid');
-    if(body && grid) [...body.children].forEach(c=>{ c.classList.remove('is-open'); grid.appendChild(c); });
+  window.__returnModules = returnModuleSections;
+  function markModuleTab(key){
+    document.querySelectorAll('#lifeTabs .life-tab').forEach(b=>{
+      const on = (!!b.dataset.card && b.dataset.card===key)
+              || (!!b.dataset.page && b.dataset.page===key)
+              || (key==='uni' && b.dataset.uni==='1');
+      b.classList.toggle('on', !!on);
+    });
   }
-  // Für Quick-Add von jeder Ebene erreichbar machen (öffnet die bestehenden Karten-Formulare):
+  function showModuleView(title){
+    const tt=document.getElementById('moduleTitle'); if(tt) tt.textContent=title;
+    document.getElementById('viewKompass').style.display='none';
+    document.getElementById('viewHub').style.display='none';
+    document.getElementById('viewModule').style.display='';
+    if(typeof currentLevel!=='undefined') currentLevel='module';
+    window.scrollTo({top:0, behavior:'smooth'});
+  }
+  function openModulePage(key){
+    // Sonderfall: externer Haushalt-Scanner als eigene Seite (eingebettet)
+    if(key==='scanner'){
+      returnModuleSections();
+      const body = document.getElementById('moduleBody');
+      if(body){ body.classList.remove('vm-multi');
+        body.innerHTML = '<div class="vm-ext"><p class="vm-ext-hint">Dein Haushalt-Scanner. Lädt die Ansicht nicht, <a href="https://haushalt-scanner.netlify.app/" target="_blank" rel="noopener">in neuem Tab öffnen ↗</a>.</p>'
+          + '<iframe class="vm-ext-frame" src="https://haushalt-scanner.netlify.app/" title="Haushalt-Scanner" referrerpolicy="no-referrer"></iframe></div>';
+      }
+      showModuleView('Haushalt-Scanner'); markModuleTab('scanner');
+      return;
+    }
+    let def = MODULE_DEF[key];
+    if(!def){ for(const k in MODULE_DEF){ if(MODULE_DEF[k].parts.indexOf(key)>-1){ def=MODULE_DEF[k]; key=k; break; } } }
+    if(!def) return;
+    returnModuleSections();
+    const body = document.getElementById('moduleBody'); if(body) body.innerHTML='';
+    def.parts.forEach(id=>{ const node=partNode(id); if(node){ node.classList.add('is-open'); if(body) body.appendChild(node); } });
+    if(body) body.classList.toggle('vm-multi', def.parts.length>1);
+    openModuleKey = key;
+    showModuleView(def.title); markModuleTab(key);
+  }
+  window.openModulePage = openModulePage;
+  // Rückwärtskompatibel: Quick-Add ruft weiterhin openKompassCard auf → öffnet jetzt die Vollseite.
+  function openKompassCard(cls){ openModulePage(cls); }
   window.openKompassCard = openKompassCard;
   function renderCardLaunch(){
     const el = document.getElementById('cardLaunch'); if(!el) return;
     el.innerHTML = CARD_TILES.map(([cls,em,label])=>
       '<button type="button" class="clt" data-card="'+cls+'"><span class="clt-em">'+em+'</span><span class="clt-lb">'+label+'</span></button>'
     ).join('');
-    el.querySelectorAll('.clt').forEach(btn=> btn.addEventListener('click', ()=>openKompassCard(btn.dataset.card)));
-    if(!renderCardLaunch._wired){
-      renderCardLaunch._wired = true;
-      const cb = document.getElementById('kCardClose'); if(cb) cb.addEventListener('click', closeKompassCard);
-      const ov = document.getElementById('kCardOverlay'); if(ov) ov.addEventListener('click', e=>{ if(e.target===ov) closeKompassCard(); });
-      document.addEventListener('keydown', e=>{ if(e.key==='Escape') closeKompassCard(); });
-    }
+    el.querySelectorAll('.clt').forEach(btn=> btn.addEventListener('click', ()=>openModulePage(btn.dataset.card)));
   }
 
   // „Heute"-Cockpit im Today-Planer-Stil: nächster Termin · heutige Aufgaben · Wellness.
@@ -3111,16 +3419,81 @@ window.dispatchEvent(new CustomEvent('kompass-boot'));
   function renderTodayCockpit(){
     const el = document.getElementById('todayCockpit'); if(!el) return;
     const today = todayISO();
-    // Heutige/überfällige Aufgaben aus dem zentralen Aufgaben-System
-    const tasks = (typeof Hub!=='undefined' && Hub.cockpitTodayTasks) ? Hub.cockpitTodayTasks() : [];
-    const overdueCount = tasks.filter(t=>t.dueDate && t.dueDate<today).length;
-    const countTxt = tasks.length
-      ? tasks.length+' '+(tasks.length===1?'Aufgabe':'Aufgaben')+(overdueCount?' · '+overdueCount+' überfällig':'')
-      : 'Alles erledigt';
-    const taskHtml = tasks.length
-      ? tasks.slice(0,6).map(t=>'<div class="tc-ti" data-task="'+t.id+'"><button type="button" class="tc-circ" data-toggle="'+t.id+'" aria-label="erledigt"></button><span class="tc-txt" data-open="'+t.id+'">'+escapeHtml(t.title)+'</span>'+(t.dueDate&&t.dueDate<today?'<span class="tc-over">überfällig</span>':'')+'</div>').join('')
-      : '<p class="tc-empty">Für heute ist nichts fällig. 🌱</p>';
-    // Wellness aus heutiger Gesundheit
+    const WD_SHORT = ['Mo','Di','Mi','Do','Fr','Sa','So'];
+    const WD_LONG  = ['Sonntag','Montag','Dienstag','Mittwoch','Donnerstag','Freitag','Samstag'];
+    const MON_SHORT= ['Jan','Feb','Mär','Apr','Mai','Jun','Jul','Aug','Sep','Okt','Nov','Dez'];
+    const isoOf = d => { const x=new Date(d); x.setHours(12,0,0,0); return x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0'); };
+
+    // ----- Wochenstreifen (Mo–So der aktuellen Woche) -----
+    const lite = (typeof Hub!=='undefined' && Hub.cockpitTasksLite) ? Hub.cockpitTasksLite() : [];
+    const now = new Date(); now.setHours(12,0,0,0);
+    const dow = (now.getDay()+6)%7; // Mo=0
+    const monday = new Date(now); monday.setDate(now.getDate()-dow);
+    let weekHtml = '';
+    for(let i=0;i<7;i++){
+      const d = new Date(monday); d.setDate(monday.getDate()+i);
+      const iso = isoOf(d);
+      const dayTasks = lite.filter(t=>t.dueDate===iso);
+      const total = dayTasks.length;
+      const done = dayTasks.filter(t=>t.done).length;
+      const pct = total ? (done/total) : 0;
+      const C = 94.2, off = C*(1-pct);
+      const isToday = iso===today;
+      weekHtml += '<div class="lt-day'+(isToday?' is-today':'')+'">'
+        + '<div class="lt-wd">'+WD_SHORT[i]+'</div>'
+        + '<div class="lt-ring"><svg width="34" height="34" viewBox="0 0 34 34"><circle class="bg" cx="17" cy="17" r="15"/>'
+        + (total?'<circle class="fg" cx="17" cy="17" r="15" stroke-dasharray="'+C+'" stroke-dashoffset="'+off.toFixed(1)+'"/>':'')
+        + '</svg><span class="n">'+d.getDate()+'</span></div></div>';
+    }
+
+    // Isos dieser Woche (für Wochen-Fortschritt)
+    const weekIsos = [];
+    for(let i=0;i<7;i++){ const d=new Date(monday); d.setDate(monday.getDate()+i); weekIsos.push(isoOf(d)); }
+
+    // ----- Tagesplan (heutige/überfällige Aufgaben, inkl. erledigter) -----
+    const tasks = (typeof Hub!=='undefined' && Hub.cockpitAllTodayTasks) ? Hub.cockpitAllTodayTasks() : [];
+    const doneCount = tasks.filter(t=>t.done).length;
+    const countTxt = tasks.length ? (doneCount+'/'+tasks.length) : '0';
+    const heading = WD_LONG[now.getDay()]+', '+now.getDate()+'. '+MON_SHORT[now.getMonth()];
+    const rows = tasks.length
+      ? tasks.slice(0,12).map(t=>'<div class="lt-row'+(t.done?' done':'')+'" data-task="'+t.id+'">'
+          + '<button type="button" class="lt-tick" data-toggle="'+t.id+'" aria-label="erledigt">'+(t.done?'✓':'')+'</button>'
+          + '<span class="lt-tt" data-open="'+t.id+'">'+escapeHtml(t.title)+'</span>'
+          + (!t.done && t.dueDate && t.dueDate<today?'<span class="lt-over">überfällig</span>':'')
+          + '</div>').join('')
+      : '<p class="lt-empty">Für heute ist nichts fällig. 🌱</p>';
+
+    // ----- Fortschrittskarten (Aufgaben · Gewohnheiten · Woche) -----
+    const habits = state.habits || [];
+    const hDone = habits.filter(h=>(h.done||[]).includes(today)).length;
+    const hTot  = habits.length;
+    const wTasks = lite.filter(t=> weekIsos.indexOf(t.dueDate)>-1);
+    const wDone = wTasks.filter(t=>t.done).length, wTot = wTasks.length;
+    const pctRound = (d,t)=> t ? Math.round(d/t*100) : 0;
+    const progCard = (name,d,t,sub)=>{
+      const pct = pctRound(d,t);
+      return '<div class="lt-pcard"><div class="lt-phead"><span class="lt-pname">'+name+'</span><span class="lt-ppct">'+pct+'%</span></div>'
+        + '<div class="lt-ptrack"><span class="lt-pfill" style="width:'+pct+'%"></span></div>'
+        + '<div class="lt-psub">'+sub+'</div></div>';
+    };
+    const progHtml = '<div class="lt-prog">'
+      + progCard('Aufgaben', doneCount, tasks.length, (tasks.length? doneCount+' von '+tasks.length+' erledigt':'nichts fällig'))
+      + progCard('Gewohnheiten', hDone, hTot, (hTot? hDone+' von '+hTot+' heute':'noch keine'))
+      + progCard('Woche', wDone, wTot, (wTot? wDone+' von '+wTot+' erledigt':'nichts geplant'))
+      + '</div>';
+
+    // ----- Coming up (nächste Termine) -----
+    const evs = (typeof upcomingEvents==='function'?upcomingEvents():[]).slice(0,5);
+    const evHtml = evs.length
+      ? evs.map(e=>'<div class="lt-ev"><span class="d">'+dateFmtShort(e.date)+'</span><span class="t">'+escapeHtml(e.title)+(e.time?' · '+e.time:'')+'</span></div>').join('')
+      : '<p class="lt-empty">Keine anstehenden Termine.</p>';
+
+    // ----- Gewohnheiten heute (Checkliste mit grünen Häkchen) -----
+    const habHtml = habits.length
+      ? habits.slice(0,8).map(h=>{ const dn=(h.done||[]).includes(today); return '<div class="lt-row'+(dn?' done':'')+'"><button type="button" class="lt-tick" data-habit="'+h.id+'" aria-label="umschalten">'+(dn?'✓':'')+'</button><span class="lt-tt">'+escapeHtml(h.name)+'</span></div>'; }).join('')
+      : '<p class="lt-empty">Noch keine Gewohnheiten.</p>';
+
+    // ----- Wellness (heutige Gesundheit) -----
     const h = (state.health||[]).find(x=>x.date===today) || {};
     const water = typeof h.water==='number'?h.water:null;
     const sleep = typeof h.sleep==='number'?h.sleep:null;
@@ -3128,14 +3501,24 @@ window.dispatchEvent(new CustomEvent('kompass-boot'));
     const wellness = tcRing(water!=null?Math.min(100,water/8*100):0,'💧',(water!=null?water+' Gl':'–'),'Wasser')
       + tcRing(sleep!=null?Math.min(100,sleep/8*100):0,'😴',(sleep!=null?sleep+' h':'–'),'Schlaf')
       + tcRing(h.mood?100:0, moodTxt, h.mood?'':'—','Stimmung');
+
     el.innerHTML =
-      '<div class="tc-grid">'
-      + '<div class="tc-card"><div class="tc-head"><p class="tc-lbl">📌 Heute</p><span class="tc-count">'+countTxt+'</span><button type="button" class="tc-add" id="tcAdd" title="Mit allen Details hinzufügen">＋</button></div><div id="tcTasks">'+taskHtml+'</div><form class="tc-quick" id="tcQuickForm"><input id="tcQuickInput" type="text" placeholder="Schnell eintragen …" autocomplete="off"><button type="submit" class="tc-quick-btn">Hinzufügen</button></form></div>'
-      + '<div class="tc-card"><p class="tc-lbl">🌿 Wellness</p><div class="tc-rings">'+wellness+'</div>'
-      +   '<p class="tc-hint">Tippe unten in „Gesundheit", um Wasser, Schlaf &amp; Stimmung zu tracken.</p></div>'
+      '<div class="lt-week">'+weekHtml+'</div>'
+      + progHtml
+      + '<div class="lt-grid">'
+      +   '<div class="lt-card">'
+      +     '<div class="lt-ch"><h3>'+heading+'</h3><span class="lt-count">'+countTxt+'</span><button type="button" class="lt-plus" id="tcAdd" title="Aufgabe mit Details">＋</button></div>'
+      +     '<div id="tcTasks">'+rows+'</div>'
+      +     '<form class="lt-quick" id="tcQuickForm"><input id="tcQuickInput" type="text" placeholder="Schnell eintragen …" autocomplete="off"><button type="submit">Hinzufügen</button></form>'
+      +   '</div>'
+      +   '<div class="lt-side">'
+      +     '<div class="lt-card"><p class="lt-sub">📅 Coming up</p>'+evHtml+'</div>'
+      +     '<div class="lt-card"><p class="lt-sub">🔁 Gewohnheiten</p>'+habHtml+'</div>'
+      +   '</div>'
       + '</div>';
-    el.querySelectorAll('[data-toggle]').forEach(b=> b.addEventListener('click', ()=>{ if(typeof Hub!=='undefined'&&Hub.cockpitToggle){ Hub.cockpitToggle(b.dataset.toggle); renderTodayCockpit(); } }));
-    el.querySelectorAll('.tc-txt[data-open]').forEach(s=> s.addEventListener('click', ()=>{ if(typeof Hub!=='undefined'&&Hub.cockpitOpenTask) Hub.cockpitOpenTask(s.dataset.open); }));
+    el.querySelectorAll('[data-toggle]').forEach(b=> b.addEventListener('click', (e)=>{ e.stopPropagation(); if(typeof Hub!=='undefined'&&Hub.cockpitToggle){ Hub.cockpitToggle(b.dataset.toggle); renderTodayCockpit(); } }));
+    el.querySelectorAll('[data-habit]').forEach(b=> b.addEventListener('click', (e)=>{ e.stopPropagation(); toggleHabitDay(b.dataset.habit, today); renderTodayCockpit(); }));
+    el.querySelectorAll('.lt-tt[data-open]').forEach(s=> s.addEventListener('click', ()=>{ if(typeof Hub!=='undefined'&&Hub.cockpitOpenTask) Hub.cockpitOpenTask(s.dataset.open); }));
     const tcAddBtn=document.getElementById('tcAdd'); if(tcAddBtn) tcAddBtn.addEventListener('click', ()=>{ if(typeof Hub!=='undefined'&&Hub.cockpitAddTask) Hub.cockpitAddTask(); });
     const tcQuickForm=document.getElementById('tcQuickForm');
     if(tcQuickForm) tcQuickForm.addEventListener('submit', (e)=>{ e.preventDefault(); const inp=document.getElementById('tcQuickInput'); const v=inp?inp.value.trim():''; if(!v) return; if(typeof Hub!=='undefined'&&Hub.cockpitQuickAdd){ Hub.cockpitQuickAdd(v); } });
@@ -3175,11 +3558,31 @@ window.dispatchEvent(new CustomEvent('kompass-boot'));
     return [...state.finance, ...state.financeSheet].sort((a,b)=> b.date.localeCompare(a.date));
   }
 
+  const FIN_COLORS = ['#6FA07E','#242A33','#C8A66B','#8FA8B8','#B88A8A','#9BA2AB'];
   function renderFinance(){
     const combined = allFinance();
     const calcBalance = combined.reduce((sum,e)=> sum + (e.type==='income'? e.amount : -e.amount), 0);
     const displayBalance = state.financeSheetBalance != null ? state.financeSheetBalance : calcBalance;
     document.getElementById('financeSub').textContent = eur.format(displayBalance);
+
+    // ----- Hero: Kontostand groß + Ausgaben-Balken (letzte 30 Tage) + Legende -----
+    const hero = document.getElementById('financeHero');
+    if(hero){
+      const cutoff = Date.now() - 30*24*60*60*1000;
+      const recent = combined.filter(e=> new Date(e.date).getTime() >= cutoff);
+      const incomeSum  = recent.filter(e=>e.type==='income').reduce((s,e)=>s+e.amount,0);
+      const expenseSum = recent.filter(e=>e.type==='expense').reduce((s,e)=>s+e.amount,0);
+      const byCat = {};
+      recent.filter(e=>e.type==='expense').forEach(e=>{ byCat[e.category]=(byCat[e.category]||0)+e.amount; });
+      const cats = Object.entries(byCat).sort((a,b)=>b[1]-a[1]);
+      const totalExp = Math.max(1, expenseSum);
+      const bar = cats.map(([c,v],i)=>'<i style="width:'+((v/totalExp)*100).toFixed(1)+'%;background:'+FIN_COLORS[i%FIN_COLORS.length]+'"></i>').join('');
+      const leg = cats.slice(0,6).map(([c,v],i)=>'<span><span class="fin-dot" style="background:'+FIN_COLORS[i%FIN_COLORS.length]+'"></span>'+escapeHtml(c)+' · '+eur.format(v)+'</span>').join('');
+      hero.innerHTML =
+        '<div class="fin-bal'+(displayBalance<0?' neg':'')+'">'+eur.format(displayBalance)+'</div>'
+        + '<div class="fin-inc">Letzte 30 Tage · +'+eur.format(incomeSum)+' Einnahmen · −'+eur.format(expenseSum)+' Ausgaben</div>'
+        + (cats.length ? '<div class="fin-budget">'+bar+'</div><div class="fin-leg">'+leg+'</div>' : '');
+    }
 
     const list = document.getElementById('financeList');
     list.innerHTML = '';
@@ -3201,30 +3604,9 @@ window.dispatchEvent(new CustomEvent('kompass-boot'));
       });
     }
 
-    // Kategorien der letzten 30 Tage als Mini-Balken
+    // Alter Mini-Balken-Chart entfällt – der Ausgaben-Balken sitzt jetzt im Hero.
     const chart = document.getElementById('financeChart');
-    chart.innerHTML = '';
-    const cutoff = Date.now() - 30*24*60*60*1000;
-    const byCat = {};
-    combined.filter(e=>e.type==='expense' && new Date(e.date).getTime()>=cutoff)
-      .forEach(e=>{ byCat[e.category] = (byCat[e.category]||0) + e.amount; });
-    const entries = Object.entries(byCat).sort((a,b)=>b[1]-a[1]).slice(0,6);
-    const max = Math.max(1, ...entries.map(x=>x[1]));
-    if(entries.length===0){
-      chart.innerHTML = '<span class="empty-hint">Keine Ausgaben der letzten 30 Tage.</span>';
-    } else {
-      entries.forEach(([cat,val])=>{
-        const bar = document.createElement('div');
-        bar.className = 'mini-bar';
-        bar.title = cat + ': ' + eur.format(val);
-        bar.style.height = '52px';
-        const fill = document.createElement('div');
-        fill.className = 'fill';
-        fill.style.height = Math.max(6,(val/max)*52) + 'px';
-        bar.appendChild(fill);
-        chart.appendChild(bar);
-      });
-    }
+    if(chart){ chart.innerHTML = ''; chart.style.display = 'none'; }
   }
 
   // ================= KALENDER =================
@@ -3265,9 +3647,45 @@ window.dispatchEvent(new CustomEvent('kompass-boot'));
       .sort((a,b)=> (a.date+ (a.time||'99:99')).localeCompare(b.date+(b.time||'99:99')));
   }
 
+  // Monatsansicht (volle Monatsübersicht mit Terminen, inkl. Google-Terminen)
+  let calMonthRef = null;
+  function renderCalendarMonth(){
+    const host = document.getElementById('calendarMonth'); if(!host) return;
+    if(!calMonthRef){ const n=new Date(); calMonthRef = new Date(n.getFullYear(), n.getMonth(), 1); }
+    const y = calMonthRef.getFullYear(), m = calMonthRef.getMonth();
+    const MON = ['Januar','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember'];
+    const firstWd = (new Date(y,m,1).getDay()+6)%7; // Mo=0
+    const daysInMonth = new Date(y, m+1, 0).getDate();
+    const todayStr = todayISO();
+    const evAll = (typeof allCalendarEvents==='function'?allCalendarEvents():[]);
+    const byDate = {};
+    evAll.forEach(e=>{ (byDate[e.date]=byDate[e.date]||[]).push(e); });
+    const wd = ['Mo','Di','Mi','Do','Fr','Sa','So'].map(d=>'<span>'+d+'</span>').join('');
+    let cells = '';
+    for(let i=0;i<firstWd;i++) cells += '<div class="cm-cell empty"></div>';
+    for(let d=1; d<=daysInMonth; d++){
+      const iso = y+'-'+String(m+1).padStart(2,'0')+'-'+String(d).padStart(2,'0');
+      const evs = (byDate[iso]||[]).slice().sort((a,b)=>(a.time||'99').localeCompare(b.time||'99'));
+      const evHtml = evs.slice(0,2).map(e=>'<div class="cm-ev" title="'+escapeHtml(e.title)+'">'+(e.time?escapeHtml(e.time)+' ':'')+escapeHtml(e.title)+'</div>').join('')
+        + (evs.length>2?'<div class="cm-more">+'+(evs.length-2)+' mehr</div>':'');
+      cells += '<div class="cm-cell'+(iso===todayStr?' today':'')+'" data-cmday="'+iso+'"><span class="cm-dn">'+d+'</span>'+evHtml+'</div>';
+    }
+    host.innerHTML =
+      '<div class="cm-head"><button type="button" class="cm-nav" data-cmprev aria-label="Vorheriger Monat">‹</button>'
+      + '<h3 class="cm-title">'+MON[m]+' '+y+'</h3>'
+      + '<button type="button" class="cm-nav" data-cmtoday title="Heute">•</button>'
+      + '<button type="button" class="cm-nav" data-cmnext aria-label="Nächster Monat">›</button></div>'
+      + '<div class="cm-wd">'+wd+'</div><div class="cm-grid">'+cells+'</div>';
+    host.querySelector('[data-cmprev]').addEventListener('click', ()=>{ calMonthRef = new Date(y, m-1, 1); renderCalendarMonth(); });
+    host.querySelector('[data-cmnext]').addEventListener('click', ()=>{ calMonthRef = new Date(y, m+1, 1); renderCalendarMonth(); });
+    host.querySelector('[data-cmtoday]').addEventListener('click', ()=>{ const n=new Date(); calMonthRef=new Date(n.getFullYear(), n.getMonth(), 1); renderCalendarMonth(); });
+    host.querySelectorAll('[data-cmday]').forEach(c=> c.addEventListener('click', ()=>{ const f=document.getElementById('calDate'); if(f){ f.value=c.dataset.cmday; const t=document.getElementById('calTitle'); if(t) t.focus(); } }));
+  }
+
   function renderCalendar(){
     const upcoming = upcomingEvents();
     document.getElementById('calendarSub').textContent = upcoming.length + ' anstehend';
+    renderCalendarMonth();
 
     const list = document.getElementById('calendarList');
     list.innerHTML = '';
@@ -4491,9 +4909,9 @@ window.dispatchEvent(new CustomEvent('kompass-boot'));
       const doc = "<!DOCTYPE html><html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word' xmlns='http://www.w3.org/TR/REC-html40'><head><meta charset='utf-8'><title>"+escapeHtml(title)+"</title>"
         + "<style>"
         + "body{font-family:Arial,sans-serif;color:#2b2b2b;font-size:12pt;line-height:1.5;}"
-        + "h1{font-family:'Modern Love Caps',Arial,sans-serif;font-size:20pt;color:#1F3A5F;margin:0 0 4px;}"
-        + "h2{font-family:'Modern Love Caps',Arial,sans-serif;font-size:16pt;color:#1F3A5F;margin:18px 0 6px;border-bottom:1px solid #e5ded4;padding-bottom:2px;}"
-        + "h3{font-family:'Modern Love Caps',Arial,sans-serif;font-size:16pt;color:#1F3A5F;margin:14px 0 2px;}"
+        + "h1{font-family:'Modern Love Caps',Arial,sans-serif;font-size:20pt;color:#242A33;margin:0 0 4px;}"
+        + "h2{font-family:'Modern Love Caps',Arial,sans-serif;font-size:16pt;color:#242A33;margin:18px 0 6px;border-bottom:1px solid #e5ded4;padding-bottom:2px;}"
+        + "h3{font-family:'Modern Love Caps',Arial,sans-serif;font-size:16pt;color:#242A33;margin:14px 0 2px;}"
         + "p{font-family:Arial,sans-serif;font-size:12pt;margin:4px 0;}"
         + ".meta{font-family:Arial,sans-serif;color:#777777;font-size:10pt;margin:2px 0;}"
         + ".tags{font-family:Arial,sans-serif;color:#9C7A38;font-size:10pt;}"
@@ -4538,6 +4956,9 @@ window.dispatchEvent(new CustomEvent('kompass-boot'));
     let currentLevel = 'kompass';
     function switchLevel(level){
       currentLevel = level;
+      // Modul-Seiten zurückräumen und ausblenden
+      if(window.__returnModules) window.__returnModules();
+      const vm=document.getElementById('viewModule'); if(vm) vm.style.display='none';
       const inHubContainer = (level==='hub' || level==='journal'); // Journal teilt sich den Hub-Container
       document.getElementById('viewKompass').style.display = level==='kompass' ? '' : 'none';
       document.getElementById('viewHub').style.display     = inHubContainer ? '' : 'none';
@@ -4547,6 +4968,8 @@ window.dispatchEvent(new CustomEvent('kompass-boot'));
         b.setAttribute('aria-selected', String(on));
       });
       document.querySelectorAll('#navDrawer .nav-item').forEach(b=> b.classList.toggle('active', b.dataset.level===level));
+      // Tab-Leiste mitführen: Level-Tabs markieren, Karten-Tabs aus
+      document.querySelectorAll('#lifeTabs .life-tab').forEach(b=> b.classList.toggle('on', b.dataset.level===level));
       closeNavDrawer();
       if(level==='hub') renderHome();
       else if(level==='journal') Journal.open();
@@ -4562,8 +4985,21 @@ window.dispatchEvent(new CustomEvent('kompass-boot'));
         d._wired=true;
         d.addEventListener('click', e=>{ if(e.target===d) closeNavDrawer(); });
         d.querySelectorAll('.nav-item[data-level]').forEach(b=> b.addEventListener('click', ()=> switchLevel(b.dataset.level)));
-        d.querySelectorAll('.nav-item[data-card]').forEach(b=> b.addEventListener('click', ()=>{ closeNavDrawer(); if(currentLevel!=='kompass') switchLevel('kompass'); if(window.openKompassCard) window.openKompassCard(b.dataset.card); }));
+        d.querySelectorAll('.nav-item[data-card]').forEach(b=> b.addEventListener('click', ()=>{ closeNavDrawer(); if(window.openModulePage) window.openModulePage(b.dataset.card); }));
         d.querySelectorAll('.nav-ext').forEach(b=> b.addEventListener('click', ()=> closeNavDrawer()));
+      }
+      // Zurück-Button der Modul-Seite
+      const vmBack=document.getElementById('vmBack');
+      if(vmBack && !vmBack._wired){ vmBack._wired=true; vmBack.addEventListener('click', ()=> switchLevel('kompass')); }
+      // ---- Tab-Leiste (Life-Dashboard-Aufbau) ----
+      const tabs=document.getElementById('lifeTabs');
+      if(tabs && !tabs._wired){
+        tabs._wired=true;
+        const setOn=b=>{ tabs.querySelectorAll('.life-tab').forEach(x=>x.classList.toggle('on', x===b)); };
+        tabs.querySelectorAll('.life-tab[data-level]').forEach(b=> b.addEventListener('click', ()=>{ switchLevel(b.dataset.level); }));
+        tabs.querySelectorAll('.life-tab[data-card]').forEach(b=> b.addEventListener('click', ()=>{ setOn(b); if(window.openModulePage) window.openModulePage(b.dataset.card); }));
+        tabs.querySelectorAll('.life-tab[data-page]').forEach(b=> b.addEventListener('click', ()=>{ setOn(b); if(window.openModulePage) window.openModulePage(b.dataset.page); }));
+        tabs.querySelectorAll('.life-tab[data-uni]').forEach(b=> b.addEventListener('click', ()=>{ setOn(b); if(window.openModulePage) window.openModulePage('uni'); }));
       }
     }
 
@@ -5969,7 +6405,7 @@ window.dispatchEvent(new CustomEvent('kompass-boot'));
       // ---- Charts (mit Guard, falls Chart.js fehlt) ----
       const chartInstances={};
       function renderChart(id,cfg){ if(typeof Chart==='undefined') return; if(chartInstances[id]) chartInstances[id].destroy(); const ctx=document.getElementById(id); if(!ctx) return; chartInstances[id]=new Chart(ctx,cfg); }
-      const CC={ mood:'#1F3A5F', energy:'#C9A15A', stress:'#9AA8C7', bar:'#7A9A56' };
+      const CC={ mood:'#242A33', energy:'#C9A15A', stress:'#9AA8C7', bar:'#7A9A56' };
 
       // ---- Shell + interne Tabs ----
       const JR_TABS=[ ['checkin','📝 Heute'],['dashboard','📅 Rückblick'],['insights','🧠 Erkenntnisse'],['stats','📊 Statistik'],['settings','⚙️'] ];
@@ -6346,13 +6782,27 @@ window.dispatchEvent(new CustomEvent('kompass-boot'));
       return list('task').filter(t=>t.status!=='erledigt' && t.dueDate && t.dueDate<=td)
         .sort((a,b)=>((rank[a.priority]??1)-(rank[b.priority]??1)) || (a.dueDate||'').localeCompare(b.dueDate||''));
     }
+    // Alle heutigen/überfälligen Aufgaben – inkl. bereits erledigter (für die grünen Häkchen)
+    function cockpitAllTodayTasks(){
+      const td = todayISO();
+      const rank={hoch:0,mittel:1,niedrig:2};
+      return list('task').filter(t=> t.dueDate && t.dueDate<=td)
+        .sort((a,b)=> ((a.status==='erledigt')-(b.status==='erledigt'))
+          || ((rank[a.priority]??1)-(rank[b.priority]??1))
+          || (a.dueDate||'').localeCompare(b.dueDate||''))
+        .map(t=>({id:t.id,title:t.title,dueDate:t.dueDate,done:t.status==='erledigt',priority:t.priority}));
+    }
+    // Schlanke Kopie aller Aufgaben (für den Wochenstreifen)
+    function cockpitTasksLite(){
+      return list('task').map(t=>({dueDate:t.dueDate,done:t.status==='erledigt'}));
+    }
     function cockpitToggle(id){
       const t=list('task').find(x=>x.id===id); if(!t) return;
       update('task', id, { status: t.status==='erledigt'?'offen':'erledigt', completedAt: t.status==='erledigt'?'':new Date().toISOString() });
     }
     function cockpitOpenTask(id){ Tasks.openDetail(id); }
 
-    return { init, switchLevel, renderHome, cockpitTodayTasks, cockpitToggle, cockpitOpenTask, cockpitAddTask: ()=>Tasks.openForm(null, null, {dueDate: todayISO()}), cockpitQuickAdd:(t)=>Tasks.quickAdd(t) };
+    return { init, switchLevel, renderHome, cockpitTodayTasks, cockpitAllTodayTasks, cockpitTasksLite, cockpitToggle, cockpitOpenTask, cockpitAddTask: ()=>Tasks.openForm(null, null, {dueDate: todayISO()}), cockpitQuickAdd:(t)=>Tasks.quickAdd(t) };
   })();
 
 })();
